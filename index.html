@@ -127,7 +127,6 @@ nav button[aria-current=page] svg{stroke:var(--acc)}
 .cal{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-top:10px}
 .cal div{display:grid;gap:4px}
 .cal i{aspect-ratio:1;border-radius:4px;background:var(--card2)}
-.cal i.push{background:var(--acc)}.cal i.pull{background:#ff9c6b}.cal i.legs{background:var(--acc2)}
 .cal i.today{outline:1px solid var(--ink)}
 .leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
 .leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
@@ -444,8 +443,15 @@ function vStats(){
  const mx=Math.max(1,...wk.map(w=>w.v));
  const streak=(()=>{let c=0;for(let i=wk.length-1;i>=0;i--){if(wk[i].n>=3)c++;else if(i===wk.length-1)continue;else break}return c})();
  // Kalender 12 Wochen
- const byDay={};H.forEach(s=>byDay[dayKey(s.t)]=s.d);
- const cal=[];for(let w=11;w>=0;w--){const col=[];for(let d=0;d<7;d++){const t=wk0-w*7*864e5+d*864e5;const k=dayKey(t);col.push(`<i class="${byDay[k]||''}${k===dayKey(now)?' today':''}" title="${k}"></i>`)}cal.push(`<div>${col.join('')}</div>`)}
+ const CC=['#ff5236','#4fb3e8','#ffc24a','#3ccf8e','#ff9c6b','#b48cff','#ffb4a6','#f3f0ea'];
+ const progOf=s=>S.progs.find(p=>p.id===s.p)||S.progs.find(p=>p.days.some(d=>d.id===s.d))||null;
+ const cal0=wk0-11*7*864e5,inWin=H.filter(x=>x.t>=cal0);
+ const keyOf=x=>{const pr=progOf(x);return (pr?pr.id:(x.p||'?'))+'|'+x.d};
+ const multi=new Set(inWin.map(x=>(progOf(x)||{id:x.p||'?'}).id)).size>1;
+ const legend=[];const col={};
+ inWin.forEach(x=>{const k=keyOf(x);if(col[k])return;col[k]=CC[legend.length%CC.length];const pr=progOf(x),d=dayOf(x);legend.push({c:col[k],l:(d?d.n:x.d)+(multi?' · '+(pr?pr.n:(x.pn||'')):'')})});
+ const byDay={};inWin.forEach(x=>{const d=dayOf(x);byDay[dayKey(x.t)]={c:col[keyOf(x)],l:d?d.n:x.d}});
+ const cal=[];for(let w=11;w>=0;w--){const col=[];for(let d=0;d<7;d++){const t=wk0-w*7*864e5+d*864e5;const k=dayKey(t);col.push(`<i class="${k===dayKey(now)?'today':''}"${byDay[k]?` style="background:${byDay[k].c}"`:''} title="${esc(k+(byDay[k]?' · '+byDay[k].l:''))}"></i>`)}cal.push(`<div>${col.join('')}</div>`)}
  // Rekorde
  const pr={};H.forEach(s=>s.it.forEach(x=>{if(!x.r||!x.r.length)return;const b=Math.max(...x.r.map(r=>e1rm(x.w,r)));if(!pr[x.id]||b>pr[x.id].e)pr[x.id]={e:b,w:x.w,r:Math.max(...x.r),t:s.t}}));
  const opts=ALL().filter(id=>pr[id]);if(!pr[statEx]&&opts.length)statEx=opts[0];
@@ -458,7 +464,7 @@ function vStats(){
  <div class="card"><h3 style="font-size:24px">Volumen pro Woche</h3><div class="small mute">Gewicht × Wiederholungen, alle Übungen</div>
  ${wk.map(w=>`<div class="vbar"><span class="mute">${new Date(w.s).toLocaleDateString('de-CH',{day:'numeric',month:'numeric'})}</span><div class="tr"><i style="width:${w.v/mx*100}%"></i></div><span>${w.v?kg(Math.round(w.v/100)/10)+' t':'–'}</span></div>`).join('')}</div>
  <div class="card"><h3 style="font-size:24px">Kalender</h3><div class="small mute">Letzte 12 Wochen, Spalte = Woche, Mo oben</div><div class="cal">${cal.join('')}</div>
- <div class="leg"><span><i class="" style="background:var(--acc)"></i>Push</span><span><i style="background:#ff9c6b"></i>Pull</span><span><i style="background:var(--acc2)"></i>Beine</span></div></div>
+ <div class="leg">${legend.length?legend.map(g=>`<span><i style="background:${g.c}"></i>${esc(g.l)}</span>`).join(''):'<span>Keine Trainings in diesem Zeitraum</span>'}</div></div>
  <div class="card pr"><h3 style="font-size:24px">Rekorde</h3><div class="small mute">Bester Satz, geschätztes Maximum nach Epley</div><ul>
  ${opts.map(id=>`<li><span>${esc(N(id))}<br><span class="small mute">${kg(pr[id].w)} kg × ${pr[id].r} · ${esc(dstr(pr[id].t))}</span></span><span class="tgt">${kg(Math.round(pr[id].e*2)/2)} kg</span></li>`).join('')}</ul></div>
  <div class="card hist"><h3 style="font-size:24px">Letzte Trainings</h3><ul>

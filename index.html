@@ -42,7 +42,7 @@ main{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 1
 .hero .meta{display:flex;gap:18px;margin-top:18px;flex-wrap:wrap}
 .hero .meta b{display:block;font-family:"Barlow Condensed";font-size:30px;line-height:1}
 .hero .meta span{font-size:13px;opacity:.85}
-.daypick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.daypick{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin-top:12px}
 .daypick button{min-height:44px;border-radius:12px;background:var(--card);font-weight:600;color:var(--mute)}
 .daypick button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .prev li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
@@ -98,7 +98,7 @@ nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width
 nav button[aria-current=page]{color:var(--ink)}
 nav button[aria-current=page] svg{stroke:var(--acc)}
 /* plan */
-.ptitle{display:flex;align-items:baseline;gap:10px;margin-top:26px}
+.ptitle{display:flex;align-items:baseline;gap:10px;margin-top:26px;flex-wrap:wrap}
 .ptitle h2{font-size:34px;text-transform:uppercase}
 .pex{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .pex:first-child{border-top:0}
@@ -226,7 +226,9 @@ const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()
 const monday=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const XE=id=>EX[id]||S.cx?.[id]||{n:id,eq:'',inc:2.5,rest:90,tip:''};
-const DY=()=>S.days;
+const P=()=>S.progs.find(p=>p.id===S.pa)||S.progs[0];
+const DY=()=>P().days;
+const dayOf=s=>{for(const p of S.progs){const d=p.days.find(x=>x.id===s.d);if(d&&(!s.p||s.p===p.id))return d}for(const p of S.progs){const d=p.days.find(x=>x.id===s.d);if(d)return d}return null};
 const NS=id=>S.ex[id]?.sets||SETS;
 const MAN=id=>S.ex[id]?.mode==='man';
 const ALL=()=>[...Object.keys(EX),...Object.keys(S.cx||{})];
@@ -239,8 +241,9 @@ const RESTS=[30,45,60,75,90,105,120,150,180,210,240,300];
 const e1rm=(w,r)=>w*(1+r/30);
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-function fresh(){const ex={};for(const k in EX)ex[k]={w:null,t:MIN,f:0,inc:EX[k].inc};return{v:1,u:0,ex,next:0,act:null,snd:true,vo:true,wk:true,cx:{},days:JSON.parse(JSON.stringify(DAYS))}}
-function fix(s){const f=fresh();if(!s||typeof s!=='object')return f;s.ex=s.ex||{};for(const k in EX)if(!s.ex[k])s.ex[k]=f.ex[k];s.cx=s.cx&&typeof s.cx==='object'?s.cx:{};for(const k in s.cx)if(!s.ex[k])s.ex[k]={w:null,t:MIN,f:0,inc:s.cx[k].inc||2.5};if(!Array.isArray(s.days)||!s.days.length)s.days=f.days;s.days.forEach(d=>{d.ex=(d.ex||[]).filter(id=>s.ex[id])});if(s.next>=s.days.length)s.next=0;if(s.next==null)s.next=0;if(s.snd==null)s.snd=true;if(s.wk==null)s.wk=true;if(s.vo==null)s.vo=true;return s}
+function fresh(){const ex={};for(const k in EX)ex[k]={w:null,t:MIN,f:0,inc:EX[k].inc};return{v:1,u:0,ex,next:0,act:null,snd:true,vo:true,wk:true,cx:{},progs:[{id:'p1',n:'Push / Pull / Beine',next:0,days:JSON.parse(JSON.stringify(DAYS))}],pa:'p1'}}
+function fix(s){const f=fresh();if(!s||typeof s!=='object')return f;s.ex=s.ex||{};for(const k in EX)if(!s.ex[k])s.ex[k]=f.ex[k];s.cx=s.cx&&typeof s.cx==='object'?s.cx:{};for(const k in s.cx)if(!s.ex[k])s.ex[k]={w:null,t:MIN,f:0,inc:s.cx[k].inc||2.5};if(!Array.isArray(s.progs)||!s.progs.length){s.progs=[{id:'p1',n:'Push / Pull / Beine',next:s.next||0,days:Array.isArray(s.days)&&s.days.length?s.days:f.progs[0].days}];s.pa='p1'}delete s.days;
+ s.progs.forEach(p=>{if(!Array.isArray(p.days))p.days=[];p.days.forEach(d=>{d.ex=(d.ex||[]).filter(id=>s.ex[id])});if(!(p.next<p.days.length))p.next=0});if(!s.progs.some(p=>p.id===s.pa))s.pa=s.progs[0].id;if(s.next==null)s.next=0;if(s.snd==null)s.snd=true;if(s.wk==null)s.wk=true;if(s.vo==null)s.vo=true;return s}
 
 let S=fix(ls.get('ppl1.s'));
 let H=ls.get('ppl1.h')||[];
@@ -329,9 +332,9 @@ function finish(){
   vol+=done.reduce((p,r)=>p+r*w,0);
   out.push({id:it.id,w,r:done,...progress(it.id,w,done)});
  }
- const sess={id:uid(),d:(DY()[a.d]||{id:'?'}).id,t:Date.now(),st:a.st,dur:Math.round((Date.now()-a.st)/60000),vol:Math.round(vol),it:out};
+ const sess={id:uid(),p:P().id,pn:P().n,d:(DY()[a.d]||{id:'?'}).id,t:Date.now(),st:a.st,dur:Math.round((Date.now()-a.st)/60000),vol:Math.round(vol),it:out};
  H.push(sess);saveH();pushSession(sess);
- S.next=(a.d+1)%DY().length;S.act=null;save();wake(false);summary=sess;render();scrollTo(0,0);
+ P().next=(a.d+1)%DY().length;S.act=null;save();wake(false);summary=sess;render();scrollTo(0,0);
 }
 function cancel(){S.act=null;save();wake(false);closeModal();render()}
 
@@ -352,15 +355,16 @@ const pips=t=>`<span class="pips" aria-label="Stufe ${t} von 10">${[6,7,8,9,10].
 function vToday(){
  if(summary)return vSummary(summary);
  if(S.act)return vWorkout();
- const d=Math.min(pick??S.next,DY().length-1),day=DY()[d];const totS=day.ex.reduce((p,id)=>p+NS(id),0);
+ if(!DY().length)return `<section class="hero">${plate}<div class="sub">${esc(P().n)}</div><h1>Leer</h1><div class="sub">Dieses Programm hat noch keine Trainingstage.</div></section><button class="btn pri full" style="margin-top:14px" data-go="plan">Im Plan Tage hinzufügen</button>`;
+ const d=Math.min(pick??P().next,DY().length-1),day=DY()[d];const totS=day.ex.reduce((p,id)=>p+NS(id),0);
  const cnt=H.length,wk=H.filter(s=>s.t>=monday(Date.now()).getTime()).length;
- const last=[...H].reverse().find(s=>s.d===day.id);
+ const last=[...H].reverse().find(s=>s.d===day.id&&(!s.p||s.p===P().id));
  return `<section class="hero">${plate}
-  <div class="sub">Nächstes Training</div>
-  <h1>${day.n}</h1><div class="sub">${day.m}</div>
+  <div class="sub">${esc(P().n)} · nächstes Training</div>
+  <h1>${esc(day.n)}</h1><div class="sub">${esc(day.m||'')}</div>
   <div class="meta"><div><b>${day.ex.length}</b><span>Übungen</span></div><div><b>${totS}</b><span>Sätze</span></div><div><b>${wk}/3</b><span>diese Woche</span></div><div><b>~60</b><span>Minuten</span></div></div>
  </section>
- <div class="daypick" role="group" aria-label="Trainingstag wählen">${DY().map((x,i)=>`<button data-pick="${i}" aria-pressed="${i===d}">${x.n}</button>`).join('')}</div>
+ <div class="daypick" role="group" aria-label="Trainingstag wählen">${DY().map((x,i)=>`<button data-pick="${i}" aria-pressed="${i===d}">${esc(x.n)}</button>`).join('')}</div>
  <div class="card prev"><div class="row"><h3 style="font-size:24px">Heutige Vorgaben</h3><span class="sp"></span><span class="small mute">${last?'zuletzt '+esc(dstr(last.t)):'erstes Mal'}</span></div>
  <ul>${day.ex.map(id=>{const e=S.ex[id];return `<li><div><div style="font-weight:600">${esc(N(id))}</div><div class="small mute">${esc(D(id))}${e.f?` · ${e.f}× verpasst`:''}</div>${e.note?`<div class="small" style="color:var(--acc2)">${esc(e.note)}</div>`:''}</div><div style="text-align:right"><div class="tgt">${NS(id)}×${e.t} · ${e.w==null?'Gewicht wählen':kg(e.w)+' kg'}</div>${MAN(id)?'<span class="small mute">manuell</span>':pips(e.t)}</div></li>`}).join('')}</ul></div>
  ${day.ex.length?`<button class="btn pri full" style="margin-top:14px;min-height:56px;font-size:18px" data-start="${d}">${esc(day.n)}-Training starten</button>`:`<p class="mute">Dieser Tag hat noch keine Übungen. Füge sie im Tab «Plan» hinzu.</p>`}
@@ -371,7 +375,7 @@ function vWorkout(){
  const a=S.act,day=DY()[a.d]||{n:'Training'};
  const tot=a.it.reduce((p,it)=>p+it.s.length,0),dn=a.it.reduce((p,it)=>p+it.s.filter(s=>s.ok).length,0);
  const min=Math.round((Date.now()-a.st)/60000);
- return `<div class="wtop"><h1>${day.n}</h1><span class="sp"></span><span class="mute small" id="clock">${min} min</span></div>
+ return `<div class="wtop"><h1>${esc(day.n)}</h1><span class="sp"></span><span class="mute small" id="clock">${min} min</span></div>
  <div class="small mute">${dn} von ${tot} Sätzen</div><div class="bar"><i style="width:${tot?dn/tot*100:0}%"></i></div>
  ${a.it.map((it,i)=>{const e=S.ex[it.id],x=XE(it.id),L=lastOf(it.id),all=it.s.every(s=>s.ok);
   return `<article class="card ex${all?' doneall':''}" id="ex${i}">
@@ -390,7 +394,7 @@ function vWorkout(){
 }
 
 function vSummary(s){
- const day=DY().find(d=>d.id===s.d)||{n:'Training'};
+ const day=dayOf(s)||{n:'Training'};
  const ups=s.it.filter(x=>x.res==='up'||x.res==='weight').length;
  return `<section class="hero">${plate}<div class="sub">Training abgeschlossen</div><h1>Stark.</h1>
  <div class="meta"><div><b>${s.dur}</b><span>Minuten</span></div><div><b>${kg(s.vol)}</b><span>kg bewegt</span></div><div><b>${ups}/${s.it.length}</b><span>Übungen gesteigert</span></div></div></section>
@@ -404,11 +408,16 @@ function vSummary(s){
 function vPlan(){
  const so=(id,lab,opts,cur,attr)=>`<div class="pf"><label for="${attr}_${id}">${lab}</label><select id="${attr}_${id}" data-${attr}="${id}">${opts.map(([v,t])=>`<option value="${v}"${String(v)===String(cur)?' selected':''}>${t}</option>`).join('')}</select></div>`;
  return `<h1 style="font-size:44px;text-transform:uppercase">Dein Plan</h1>
- <p class="mute" style="margin:6px 0 0">Stell dein Programm selbst zusammen: Übungen hinzufügen, entfernen und verschieben, Sätze und Steigerung pro Übung wählen. Alles wird sofort gespeichert und gilt nur für dich.</p>
+ <div class="card"><h3 style="font-size:24px">Programm</h3>
+ <div class="pf" style="margin-top:8px"><label for="psel">Aktives Programm</label><select id="psel" class="big"${S.act?' disabled':''}>${S.progs.map(p=>`<option value="${p.id}"${p.id===P().id?' selected':''}>${esc(p.n)} · ${p.days.length} ${p.days.length===1?'Tag':'Tage'}</option>`).join('')}</select></div>
+ ${S.act?'<p class="small" style="color:var(--warn)">Während eines Trainings kannst du das Programm nicht wechseln.</p>':''}
+ <div class="row" style="margin-top:10px"><button class="btn" id="pren">Umbenennen</button><button class="btn" id="pnew">Neues Programm</button>${S.progs.length>1?'<button class="btn ghost" id="pdel">Löschen</button>':''}</div>
+ <p class="small mute" style="margin-bottom:0">Jedes Programm hat eigene Trainingstage und Übungen. Gewichte und Fortschritt einer Übung gelten in allen Programmen, in denen sie vorkommt.</p></div>
+ <p class="mute" style="margin:14px 0 0">Stell «${esc(P().n)}» zusammen: Tage und Übungen hinzufügen, entfernen und verschieben, Sätze und Steigerung pro Übung wählen. Alles wird sofort gespeichert.</p>
  <div class="card"><h3 style="font-size:24px">Automatische Steigerung</h3>
  <div class="rule">${[6,7,8,9,10].map(n=>`<div>${n}<span>${n===10?'dann +kg':'Wdh.'}</span></div>`).join('')}</div>
  <p class="small mute" style="margin:0">Schaffst du in allen Sätzen das Ziel, steigt es beim nächsten Mal um 1 Wiederholung. Bei 10 geht das Gewicht um deinen Sprung hoch und du startest wieder bei 6. Verpasst du das Ziel, bleibt es gleich. Nach ${FAILS} verpassten Trainings in Folge: Gewicht −10 % und neu aufbauen. Bei «Manuell» ändert die App nichts von selbst: Das Gewicht vom letzten Mal wird übernommen, die Wiederholungen legst du selbst fest.</p></div>
- ${DY().map((d,di)=>`<div class="ptitle"><h2>${esc(d.n)}</h2><span class="mute small">${esc(d.m)}</span></div><div class="card">
+ ${DY().map((d,di)=>`<div class="ptitle"><h2>${esc(d.n)}</h2><span class="mute small sp">${esc(d.m||'')}</span><button class="btn" style="min-height:40px;padding:0 12px;font-size:14px" data-dedit="${di}" aria-label="Tag ${esc(d.n)} bearbeiten">Tag bearbeiten</button></div><div class="card">
   ${d.ex.length?'':'<p class="mute" style="margin:0">Noch keine Übungen.</p>'}
   ${d.ex.map((id,k)=>{const e=S.ex[id];return `<div class="pex">
   <div style="grid-column:1/-1" class="row"><div class="sp"><div class="n">${esc(N(id))}</div><div class="small mute">${esc(D(id))}</div></div><button class="btn" style="min-height:40px;padding:0 14px;font-size:14px" data-ren="${id}" aria-label="${esc(N(id))} bearbeiten">Bearbeiten</button></div>
@@ -420,7 +429,8 @@ function vPlan(){
   <div class="pf" style="grid-column:1/-1"><label for="no_${id}">Notiz</label><input id="no_${id}" data-note="${id}" value="${esc(e.note||'')}" maxlength="80" autocomplete="off" placeholder="z.B. Sitz Stufe 4, Lehne Loch 2"></div>
   <div style="grid-column:1/-1" class="row"><button class="small mute sp" style="min-height:44px;padding:0;text-align:left" data-edit="${id}">${MAN(id)?'Gewicht/Wdh. festlegen':'Gewicht/Stufe anpassen'}</button>
    <button class="btn" style="min-height:44px;padding:0 14px" data-mv="${di}.${k}.-1" aria-label="${esc(N(id))} nach oben"${k?'':' disabled'}>↑</button><button class="btn" style="min-height:44px;padding:0 14px" data-mv="${di}.${k}.1" aria-label="${esc(N(id))} nach unten"${k<d.ex.length-1?'':' disabled'}>↓</button><button class="btn ghost" style="min-height:44px;padding:0 12px;font-size:14px" data-del="${di}.${k}">Entfernen</button></div></div>`}).join('')}
-  <button class="btn ghost full" style="margin-top:12px" data-add="${di}">+ Übung hinzufügen</button></div>`).join('')}`;
+  <button class="btn ghost full" style="margin-top:12px" data-add="${di}">+ Übung hinzufügen</button></div>`).join('')}
+ <button class="btn pri full" style="margin-top:22px" id="dadd"${S.act?' disabled':''}>+ Trainingstag hinzufügen</button>`;
 }
 
 function vStats(){
@@ -448,7 +458,7 @@ function vStats(){
  <div class="card pr"><h3 style="font-size:24px">Rekorde</h3><div class="small mute">Bester Satz, geschätztes Maximum nach Epley</div><ul>
  ${opts.map(id=>`<li><span>${esc(N(id))}<br><span class="small mute">${kg(pr[id].w)} kg × ${pr[id].r} · ${esc(dstr(pr[id].t))}</span></span><span class="tgt">${kg(Math.round(pr[id].e*2)/2)} kg</span></li>`).join('')}</ul></div>
  <div class="card hist"><h3 style="font-size:24px">Letzte Trainings</h3><ul>
- ${[...H].reverse().slice(0,12).map(s=>{const d=DY().find(x=>x.id===s.d);return `<li><div class="row"><b>${esc(d?d.n:s.d)}</b><span class="mute small">${esc(dstr(s.t))} · ${s.dur} min · ${kg(s.vol)} kg</span></div>
+ ${[...H].reverse().slice(0,12).map(s=>{const d=dayOf(s);return `<li><div class="row"><b>${esc(d?d.n:s.d)}</b>${s.pn?`<span class="chip">${esc(s.pn)}</span>`:''}<span class="mute small">${esc(dstr(s.t))} · ${s.dur} min · ${kg(s.vol)} kg</span></div>
  <div class="small mute" style="margin-top:4px">${s.it.filter(x=>x.r&&x.r.length).map(x=>`${esc(N(x.id))} ${kg(x.w)}×${x.r.join('/')}`).join(' · ')}</div></li>`}).join('')}</ul></div>`;
 }
 
@@ -541,6 +551,28 @@ $('app').addEventListener('click',async e=>{
    $('myes').onclick=()=>{closeModal();finish()};$('mno').onclick=closeModal}else finish();return}
  if(t.id==='cancel'){modal(`<h3>Training verwerfen?</h3><p class="mute">Alle Eingaben dieses Trainings gehen verloren. Deine Vorgaben bleiben unverändert.</p><div class="row"><button class="btn ghost sp" id="mno">Zurück</button><button class="btn pri sp" id="myes">Verwerfen</button></div>`);$('myes').onclick=cancel;$('mno').onclick=closeModal;return}
  if(t.id==='sumok'){summary=null;render();scrollTo(0,0);return}
+ if(t.dataset.go){view=t.dataset.go;render();scrollTo(0,0);return}
+ if(t.id==='pren'||t.id==='pnew'){const ren=t.id==='pren';
+  modal(`<h3>${ren?'Programm umbenennen':'Neues Programm'}</h3><div class="pf" style="margin-top:12px"><label for="pn">Name</label><input id="pn" maxlength="40" autocomplete="off" value="${ren?esc(P().n):''}" placeholder="z.B. Ganzkörper Winter"></div>
+  ${ren?'':`<div class="pf" style="margin-top:10px"><label for="pt">Start mit</label><select id="pt" class="big"><option value="copy">Kopie von «${esc(P().n)}»</option><option value="ppl">Vorlage Push / Pull / Beine</option><option value="empty">Leer, nur ein Tag</option></select></div>`}
+  <div class="row" style="margin-top:14px"><button class="btn ghost sp" id="mno">Abbrechen</button><button class="btn pri sp" id="myes">Speichern</button></div>`);
+  $('mno').onclick=closeModal;$('pn').focus();
+  $('myes').onclick=()=>{const n=$('pn').value.trim();if(!n){toast('Bitte einen Namen eingeben');$('pn').focus();return}
+   if(ren)P().n=n;else{const k=$('pt').value;const days=k==='copy'?JSON.parse(JSON.stringify(P().days)).map(d=>({...d,id:'d'+uid()})):k==='ppl'?JSON.parse(JSON.stringify(DAYS)).map(d=>({...d,id:'d'+uid()})):[{id:'d'+uid(),n:'Tag 1',m:'',ex:[]}];
+    const np={id:'p'+uid(),n,next:0,days};S.progs.push(np);S.pa=np.id;pick=null}
+   save();closeModal();render();toast(ren?'Programm umbenannt':'Programm «'+n+'» erstellt und aktiv')};return}
+ if(t.id==='pdel'){const p=P();
+  modal(`<h3>Programm löschen?</h3><p class="mute">«${esc(p.n)}» wird gelöscht. Deine Trainings im Verlauf und die Gewichte der Übungen bleiben erhalten.</p><div class="row"><button class="btn ghost sp" id="mno">Abbrechen</button><button class="btn pri sp" id="myes">Löschen</button></div>`);
+  $('mno').onclick=closeModal;$('myes').onclick=()=>{S.progs=S.progs.filter(x=>x!==p);S.pa=S.progs[0].id;pick=null;save();closeModal();render();toast('Programm gelöscht')};return}
+ if(t.id==='dadd'){const day={id:'d'+uid(),n:'Tag '+(DY().length+1),m:'',ex:[]};DY().push(day);save();render();toast(day.n+' hinzugefügt');return}
+ if(t.dataset.dedit){const di=+t.dataset.dedit,day=DY()[di];
+  modal(`<h3>Trainingstag bearbeiten</h3><div class="pf" style="margin-top:12px"><label for="dn">Name</label><input id="dn" maxlength="24" autocomplete="off" value="${esc(day.n)}" placeholder="z.B. Oberkörper"></div>
+  <div class="pf" style="margin-top:10px"><label for="dm">Beschreibung</label><input id="dm" maxlength="50" autocomplete="off" value="${esc(day.m||'')}" placeholder="z.B. Brust · Rücken · Arme"></div>
+  <div class="row" style="margin-top:14px"><button class="btn ghost sp" id="mno">Abbrechen</button><button class="btn pri sp" id="myes">Speichern</button></div>
+  ${S.act?'':`<button class="btn ghost full" style="margin-top:10px" id="ddel">Diesen Tag entfernen</button>`}`);
+  $('mno').onclick=closeModal;
+  $('myes').onclick=()=>{const n=$('dn').value.trim();if(!n){toast('Bitte einen Namen eingeben');return}day.n=n;day.m=$('dm').value.trim();save();closeModal();render()};
+  const dd=$('ddel');if(dd)dd.onclick=()=>{DY().splice(di,1);if(P().next>=DY().length)P().next=0;pick=null;save();closeModal();render();toast('Tag entfernt')};return}
  if(t.dataset.mv){const [di,k,dir]=t.dataset.mv.split('.').map(Number);const L=DY()[di].ex,n=k+dir;if(n<0||n>=L.length)return;[L[k],L[n]]=[L[n],L[k]];save();render();return}
  if(t.dataset.del){const [di,k]=t.dataset.del.split('.').map(Number);const day=DY()[di],id=day.ex[k];
   modal(`<h3>Übung entfernen?</h3><p class="mute">${esc(N(id))} wird aus ${esc(day.n)} entfernt. Verlauf und Rekorde bleiben erhalten. Du kannst sie jederzeit wieder hinzufügen, dann mit den alten Werten.</p><div class="row"><button class="btn ghost sp" id="mno">Abbrechen</button><button class="btn pri sp" id="myes">Entfernen</button></div>`);
@@ -596,6 +628,7 @@ $('app').addEventListener('change',e=>{
  const t=e.target;
  if(t.dataset.nm){if(!t.value.trim())t.value=XE(t.dataset.nm).n;toast('Name gespeichert');return}
  if(t.dataset.note){toast('Notiz gespeichert');return}
+ if(t.id==='psel'){if(S.act)return;S.pa=t.value;pick=null;save();render();toast('Aktives Programm: '+P().n);return}
  if(t.dataset.sets){S.ex[t.dataset.sets].sets=+t.value;save();render();toast(N(t.dataset.sets)+': '+t.value+' Sätze');return}
  if(t.dataset.mode){const e=S.ex[t.dataset.mode];e.mode=t.value;if(t.value==='auto'){e.t=Math.min(MAX,Math.max(MIN,e.t));e.f=0}save();render();toast(N(t.dataset.mode)+': '+(t.value==='man'?'manuell':'automatische Steigerung'));return}
  if(t.dataset.rest){S.ex[t.dataset.rest].rest=+t.value;save();toast('Pause für '+N(t.dataset.rest)+': '+mmss(+t.value)+' min');return}

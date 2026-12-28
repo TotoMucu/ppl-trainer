@@ -2,7 +2,8 @@
 
 Krafttrainings-App fürs iPhone. Sie läuft im Browser, ohne Konto und auch offline.
 
-- Programm frei zusammenstellbar: Übungen, Sätze, Pausen, Notizen, Technik-Hinweise
+- Mehrere Programme mit eigenem Namen, speicherbar und jederzeit wählbar
+- Programm frei zusammenstellbar: Trainingstage, Übungen, Sätze, Pausen, Notizen, Technik-Hinweise
 - Pro Übung automatische Steigerung (6–10 Wdh., dann Gewicht) oder manuell
 - Pausentimer mit gesprochenem Countdown
 - Verlauf, Diagramme, Rekorde, Backup

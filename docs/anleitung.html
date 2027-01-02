@@ -17,7 +17,8 @@ section.first{break-before:auto}
 ol.steps{counter-reset:s;list-style:none;padding:0;margin:0 0 3mm}
 ol.steps>li{counter-increment:s;position:relative;padding:0 0 2.2mm 9mm;break-inside:avoid}
 ol.steps>li::before{content:counter(s);position:absolute;left:0;top:.2mm;width:6mm;height:6mm;border-radius:50%;background:var(--acc);color:#fff;font:700 9pt "Barlow Condensed",sans-serif;display:flex;align-items:center;justify-content:center}
-ul{padding-left:5mm;margin:0 0 3mm}ul li{margin-bottom:1mm}
+ul{padding-left:5mm;margin:0 0 3mm}
+.news{list-style:none;padding:0;margin:2mm 0 0}.news li{position:relative;padding:3mm 4mm 3mm 23mm;margin-bottom:2.5mm;background:var(--soft);border-radius:3mm;font-size:10.5pt;break-inside:avoid}.news li::before{content:"NEU";position:absolute;left:3mm;top:3.4mm;font:700 7pt "Barlow Condensed",sans-serif;color:#fff;background:var(--acc);border-radius:1mm;padding:.3mm 1mm;letter-spacing:.5px}.news li.fix::before{content:"BEHOBEN";background:#2a9d6a}.news li.doc::before{content:"ANLEITUNG";background:#5d616b}ul li{margin-bottom:1mm}
 .row{display:flex;gap:7mm;align-items:flex-start}
 .row .txt{flex:1;min-width:0}
 .shot{flex:none;width:56mm;text-align:center}
@@ -59,6 +60,13 @@ th{font:700 10.5pt "Barlow Condensed",sans-serif;text-transform:uppercase;letter
  <svg class="kb" viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="182" rx="62" ry="8" fill="#000" opacity=".35"/><path d="M62 70 C62 28 138 28 138 70" fill="none" stroke="#3a3d46" stroke-width="16" stroke-linecap="round"/><path d="M70 66 C72 40 128 40 130 66" fill="none" stroke="#5a5e69" stroke-width="3" stroke-linecap="round" opacity=".6"/><circle cx="100" cy="118" r="58" fill="#24272f"/><path d="M64 96 a58 58 0 0 1 40 -34" fill="none" stroke="#3f434d" stroke-width="5" stroke-linecap="round"/><rect x="66" y="168" width="68" height="10" rx="5" fill="#1a1c22"/><path d="M78 124 L100 104 L122 124" fill="none" stroke="#ff5236" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 146 L100 126 L122 146" fill="none" stroke="#ff7a62" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
  <div class="meta"><span>App-Version <b data-ver></b></span><span>Stand <span data-date></span></span><span>totomucu.github.io/ppl-trainer</span></div>
 </div>
+
+<section>
+ <h2>Neu in Version <span data-ver></span></h2>
+ <p class="lead" data-newdate></p>
+ <ul class="news" id="news"></ul>
+ <div class="tip" style="margin-top:6mm"><b>Tipp.</b> Unter «Mehr» siehst du ganz oben, welche Version auf deinem iPhone läuft. Steht dort eine tiefere Zahl als hier, tippe in der App auf «Neue Version verfügbar».</div>
+</section>
 
 <section>
  <h2>Inhalt</h2>
@@ -353,5 +361,11 @@ th{font:700 10.5pt "Barlow Condensed",sans-serif;text-transform:uppercase;letter
   <tr><td><b>Neu anfangen</b></td><td>Unter «Mehr» › «Alles zurücksetzen» löscht alle Trainings und Gewichte. Vorher ein Backup machen.</td></tr>
  </table>
  <div class="tip" style="margin-top:8mm"><b>Viel Erfolg beim Training!</b> Diese Anleitung entspricht der App-Version <span data-ver></span>.</div>
+</section>
+
+<section>
+ <h2>Frühere Versionen</h2>
+ <p class="lead">Kurzübersicht der letzten Änderungen.</p>
+ <table id="hist"><tr><th style="width:18%">Version</th><th>Änderungen</th></tr></table>
 </section>
 </body></html>

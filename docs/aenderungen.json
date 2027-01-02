@@ -1,0 +1,48 @@
+[
+  {
+    "v": 22,
+    "datum": "2. Januar 2027",
+    "punkte": [
+      "Anleitung: Auf dieser Seite stehen ab jetzt bei jeder neuen Version die Änderungen gegenüber der Vorgängerversion.",
+      "Anleitung: Am Ende der Anleitung steht eine kurze Übersicht früherer Versionen."
+    ]
+  },
+  {
+    "v": 21,
+    "datum": "2. Januar 2027",
+    "punkte": [
+      "Fehler behoben: Die Anleitung unter «Mehr» öffnet sich jetzt als PDF.",
+      "Anleitung: Hinweis zum «Fertig»-Knopf ergänzt."
+    ]
+  },
+  {
+    "v": 20,
+    "datum": "2. Januar 2027",
+    "punkte": ["Anleitung: «created by BruLin» auf dem Titelblatt."]
+  },
+  {
+    "v": 19,
+    "datum": "2. Januar 2027",
+    "punkte": ["Neu: Anleitung als PDF unter «Mehr»."]
+  },
+  {
+    "v": 18,
+    "datum": "2. Januar 2027",
+    "punkte": ["Neu: Persönliche Rekorde mit Meldung, Vibration und Ansage.", "Neu: Backup-Erinnerung nach 14 Tagen ohne Backup."]
+  },
+  {
+    "v": 17,
+    "datum": "2. Januar 2027",
+    "punkte": ["Startseite: «nächstes Training» auf eigener Zeile im Banner."]
+  },
+  {
+    "v": 16,
+    "datum": "2. Januar 2027",
+    "punkte": ["Neu: Ausdauereinheiten eintragen, Ausdauer pro Woche, Ausdauer im Kalender."]
+  },
+  {
+    "v": 15,
+    "datum": "2. Januar 2027",
+    "punkte": ["Training: «letztes Mal» pro Satz, fertige Übungen zuklappen, «Später».", "Plan: kompakte Liste mit Reitern, Übungen per Ziehen verschieben."]
+  }
+]

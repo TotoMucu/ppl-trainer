@@ -121,6 +121,16 @@ const seed = () => {
   // PDF
   const doc = await b.newPage();
   await doc.goto('file://' + path.join(__dirname, 'anleitung.html') + '?v=' + ver);
+  const log = JSON.parse(fs.readFileSync(path.join(__dirname, 'aenderungen.json'), 'utf8'));
+  await doc.evaluate(({ log, ver }) => {
+    const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    const cur = log.find(x => String(x.v) === String(ver)) || log[0];
+    const kind = t => /^Fehler/.test(t) ? 'fix' : /^Anleitung/.test(t) ? 'doc' : '';
+    document.getElementById('news').innerHTML = cur.punkte.map(t => `<li class="${kind(t)}">${esc(t.replace(/^(Neu|Anleitung|Fehler behoben):\s*/, ''))}</li>`).join('');
+    const prev = log.find(x => x.v < cur.v);
+    document.querySelectorAll('[data-newdate]').forEach(e => e.textContent = 'Änderungen gegenüber Version ' + (prev ? prev.v : '–') + ' · ' + cur.datum);
+    document.getElementById('hist').insertAdjacentHTML('beforeend', log.filter(x => x.v < cur.v).map(x => `<tr><td><b>${x.v}</b><br><span style="color:#5d616b;font-size:8.5pt">${esc(x.datum)}</span></td><td>${x.punkte.map(esc).join('<br>')}</td></tr>`).join(''));
+  }, { log, ver });
   await doc.evaluate(v => { document.querySelectorAll('[data-ver]').forEach(e => e.textContent = v); document.querySelectorAll('[data-date]').forEach(e => e.textContent = new Date().toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' })); }, ver);
   await doc.waitForTimeout(1200);
   await doc.pdf({

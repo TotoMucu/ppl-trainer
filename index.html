@@ -81,6 +81,36 @@ main{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 1
 .set.done .ok{background:var(--ok);color:#0d2419}
 .set.short .reps span{color:var(--warn)}
 .last{font-size:13px;color:var(--mute);margin-top:8px}
+.set .mid{display:flex;flex-direction:column;align-items:center;min-width:0}
+.set .lt{font-size:12px;color:var(--mute);line-height:1.1;margin-top:-2px;padding-bottom:3px;white-space:nowrap}
+.set .lt.up{color:var(--acc2)}
+.set .ok.nx{outline:2px solid var(--acc);outline-offset:-2px;color:var(--ink)}
+.hint1{border:1.5px dashed var(--line);border-radius:12px;padding:8px 10px;font-size:13px;color:var(--mute);margin-top:10px}
+.exmini{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:14px;min-height:56px}
+.exmini .chk{width:28px;height:28px;border-radius:50%;background:var(--ok);color:#0d2419;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:none}
+.exmini b{font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exmini span.r{margin-left:auto;font-size:13px;color:var(--mute);white-space:nowrap}
+.later{min-height:40px;padding:0 12px;border-radius:11px;background:var(--card2);font-size:14px;font-weight:600;white-space:nowrap;flex:none}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin-top:22px;padding-bottom:2px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{min-height:40px;padding:0 16px;border-radius:99px;background:var(--card2);color:var(--mute);font-weight:600;white-space:nowrap;flex:none}
+.tabs button[aria-pressed=true]{background:var(--acc);color:#fff}
+.pl{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);background:var(--card)}
+.pl:first-child{border-top:0}
+.pl .grip{width:36px;height:52px;flex:none;color:#5d6069;font-size:18px;letter-spacing:-3px;touch-action:none;cursor:grab;display:flex;align-items:center;justify-content:center}
+.pl .pb{flex:1;min-width:0;display:flex;align-items:center;gap:8px;text-align:left;padding:10px 4px 10px 0;min-height:56px}
+.pl .pb .tx{min-width:0;flex:1}
+.pl .nm{font:700 19px "Barlow Condensed",sans-serif;color:var(--acc);line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl .sub{font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl .rt{text-align:right;white-space:nowrap}.pl .rt b{font:700 17px "Barlow Condensed",sans-serif}.pl .rt div{font-size:12px;color:var(--mute)}
+.pl .chev{color:var(--mute);font-size:18px;width:16px;text-align:center;transition:transform .2s}
+.pl.open .chev{transform:rotate(90deg)}
+.pl.drag{position:relative;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.6);background:#2b2e37;border-radius:14px}
+.popen{background:var(--card2);border-radius:14px;padding:10px 12px;margin:0 0 8px}
+.popen .pex{border:0;padding:0}
+.popen select,.popen .pf textarea{background:var(--card)!important}
+.popen .btn{background:var(--card)}
+.popen .btn.ghost{background:transparent;border:1px solid var(--line)}
 .tip{font-size:13px;color:var(--mute);margin-top:6px}
 details.tipd summary{font-size:13px;color:var(--acc2);cursor:pointer;margin-top:8px;list-style:none;min-height:24px}
 /* timer */
@@ -249,6 +279,7 @@ const RHI=id=>Math.max(RLO(id),PG(id,'rhi')||RLO(id));
 const TG=id=>MAN(id)?(RHI(id)>RLO(id)?RLO(id)+'–'+RHI(id):String(RLO(id))):String(S.ex[id].t);
 const TGS=id=>MAN(id)&&RHI(id)>RLO(id)?RLO(id)+' bis '+RHI(id):(MAN(id)?RLO(id):S.ex[id].t);
 const LO=id=>MAN(id)?RLO(id):S.ex[id].t;
+const PD=()=>{const n=DY().length;if(pday==null||pday>=n)pday=Math.min(P().next||0,Math.max(0,n-1));return pday};
 const MAN=id=>S.ex[id]?.mode==='man';
 const ALL=()=>[...Object.keys(EX),...Object.keys(S.cx||{})];
 const N=id=>S.ex[id]?.nm||XE(id).n||id;
@@ -269,7 +300,7 @@ let S=fix(ls.get('ppl1.s'));if(ls.get('ppl1.s'))ls.set('ppl1.s',S);
 let H=ls.get('ppl1.h')||[];
 let view=location.hash.slice(1)||'today';
 if(!['today','plan','stats','more'].includes(view))view='today';
-let pick=null,summary=null,statEx='bp';
+let pick=null,summary=null,statEx='bp',popen=null,pday=null;
 
 /* ---------- Speichern & Sync ---------- */
 const syncState='auf diesem iPhone';
@@ -397,19 +428,22 @@ function vToday(){
 function vWorkout(){
  const a=S.act,day=DY()[a.d]||{n:'Training'};
  const tot=a.it.reduce((p,it)=>p+it.s.length,0),dn=a.it.reduce((p,it)=>p+it.s.filter(s=>s.ok).length,0);
- const min=Math.round((Date.now()-a.st)/60000);
+ const min=Math.round((Date.now()-a.st)/60000),nx=nextSet(a);
  return `<div class="wtop"><h1>${esc(day.n)}</h1><span class="sp"></span><span class="mute small" id="clock">${min} min</span></div>
  <div class="small mute">${dn} von ${tot} Sätzen</div><div class="bar"><i style="width:${tot?dn/tot*100:0}%"></i></div>
  ${a.it.map((it,i)=>{const e=S.ex[it.id],x=XE(it.id),L=lastOf(it.id),all=it.s.every(s=>s.ok);
-  return `<article class="card ex${all?' doneall':''}" id="ex${i}">
-  <div class="row"><div class="sp"><h3>${esc(N(it.id))}</h3><div class="eq">${esc(D(it.id))}</div>${NOTE(it.id)?`<div class="note" style="white-space:pre-line"><b>Notiz:</b> ${esc(NOTE(it.id))}</div>`:''}</div></div>
+  if(all&&!(a.open||[]).includes(i))return `<article class="card ex" id="ex${i}" style="padding:0"><button class="exmini" data-exp="${i}" aria-label="${esc(N(it.id))} erledigt, zum Öffnen tippen"><span class="chk">✓</span><b>${esc(N(it.id))}</b><span class="r">${it.w===''?'':kg(it.w)+' kg · '}${it.s.map(x=>x.r).join('/')}</span></button></article>`;
+  const lw=L?L.w:null,cw=parseFloat(String(it.w).replace(',','.'));
+  return `<article class="card ex" id="ex${i}">
+  <div class="row" style="align-items:flex-start"><div class="sp" style="min-width:0"><h3>${esc(N(it.id))}</h3><div class="eq">${esc(D(it.id))}</div>${NOTE(it.id)?`<div class="note" style="white-space:pre-line"><b>Notiz:</b> ${esc(NOTE(it.id))}</div>`:''}</div>${all?`<button class="later" data-exp="${i}">Zuklappen</button>`:(a.it.slice(i+1).some(x=>x.s.some(y=>!y.ok))?`<button class="later" data-later="${i}" aria-label="${esc(N(it.id))} ans Ende verschieben">↓ Später</button>`:'')}</div>
   <div class="goal"><span class="chip">Ziel <b>${it.s.length}×${TG(it.id)}</b> ${MAN(it.id)?'':pips(e.t)}</span>${MAN(it.id)?'<span class="chip">Manuell</span>':''}<span class="chip">Pause <b>${mmss(R(it.id))}</b></span>${e.f?`<span class="chip" style="color:var(--warn)">${e.f}/${FAILS} verpasst</span>`:''}</div>
   <div class="wrow"><span class="mute small" style="width:60px">Gewicht</span>
    <div class="step"><button data-w="${i}" data-dir="-1" aria-label="Gewicht weniger">−</button><input id="w${i}" data-wi="${i}" inputmode="decimal" value="${esc(it.w===''?'':kg(it.w))}" placeholder="kg" aria-label="Gewicht in kg ${esc(x.n)}"><button data-w="${i}" data-dir="1" aria-label="Gewicht mehr">+</button></div><span class="mute">kg</span></div>
   <div class="sets">${it.s.map((s,j)=>`<div class="set${s.ok?' done':''}${s.ok&&s.r<LO(it.id)?' short':''}"><span class="no">${j+1}</span>
-   <div class="reps"><button data-r="${i}.${j}" data-dir="-1" aria-label="Wiederholung weniger">−</button><span>${s.r}</span><small>Wdh.</small><button data-r="${i}.${j}" data-dir="1" aria-label="Wiederholung mehr">+</button></div>
-   <button class="ok" data-ok="${i}.${j}" aria-pressed="${!!s.ok}" aria-label="Satz ${j+1} erledigt">✓</button></div>`).join('')}</div>
-  ${L?`<div class="last">Letztes Mal: ${kg(L.w)} kg · ${L.r.join(' / ')} Wdh.</div>`:`<div class="last">Erstes Mal: Gewicht für ca. 6–8 saubere Wdh. wählen.</div>`}
+   <div class="mid"><div class="reps"><button data-r="${i}.${j}" data-dir="-1" aria-label="Wiederholung weniger">−</button><span>${s.r}</span><small>Wdh.</small><button data-r="${i}.${j}" data-dir="1" aria-label="Wiederholung mehr">+</button></div>${L&&L.r.length?(()=>{const lr=L.r[j]??L.r[L.r.length-1],d=s.r-lr,up=s.ok&&d>0&&!(cw<lw);return `<div class="lt${up?' up':''}">letztes Mal ${kg(lw)} kg × ${lr}${up?' · +'+d:''}</div>`})():''}</div>
+   <button class="ok${nx&&nx.i===i&&nx.j===j?' nx':''}" data-ok="${i}.${j}" aria-pressed="${!!s.ok}" aria-label="Satz ${j+1} erledigt">✓</button></div>`).join('')}</div>
+  ${!dn&&nx&&nx.i===i?'<div class="hint1">Ziel geschafft? Einfach ✓ tippen. Nur bei mehr oder weniger die Zahl ändern.</div>':''}
+  ${L?'':`<div class="last">Erstes Mal: Gewicht für ca. 6–8 saubere Wdh. wählen.</div>`}
   ${T(it.id)?`<details class="tipd"><summary>Technik-Hinweis</summary><div class="tip" style="white-space:pre-line">${esc(T(it.id))}</div></details>`:''}
  </article>`}).join('')}
  <button class="btn pri full" style="margin-top:16px;min-height:56px;font-size:18px" id="finish">Training abschliessen</button>
@@ -437,13 +471,11 @@ function vPlan(){
  <div class="row" style="margin-top:10px"><button class="btn" id="pren">Umbenennen</button><button class="btn" id="pnew">Neues Programm</button>${S.progs.length>1?'<button class="btn ghost" id="pdel">Löschen</button>':''}</div>
  <p class="small mute" style="margin-bottom:0">Jedes Programm hat eigene Trainingstage, Übungen und pro Übung eigene Sätze, Pausen und Notizen. Gewicht, Fortschritt, Name, Beschreibung, Technik-Hinweis, Gewichtssprung und Steigerungsart einer Übung gelten in allen Programmen.</p></div>
  <p class="mute" style="margin:14px 0 0">Stell «${esc(P().n)}» zusammen: Tage und Übungen hinzufügen, entfernen und verschieben, Sätze und Steigerung pro Übung wählen. Alles wird sofort gespeichert.</p>
- <div class="card"><h3 style="font-size:24px">Automatische Steigerung</h3>
- <div class="rule">${[6,7,8,9,10].map(n=>`<div>${n}<span>${n===10?'dann +kg':'Wdh.'}</span></div>`).join('')}</div>
- <p class="small mute" style="margin:0">Schaffst du in allen Sätzen das Ziel, steigt es beim nächsten Mal um 1 Wiederholung. Machst du in allen Sätzen mehr, übernimmt die App das: z.B. Ziel 7, geschafft 9/9/10, nächstes Mal 10. Bei 10 geht das Gewicht um deinen Sprung hoch und du startest wieder bei 6. Verpasst du das Ziel, bleibt es gleich. Nach ${FAILS} verpassten Trainings in Folge: Gewicht −10 % und neu aufbauen. Bei «Manuell» übernimmt die App Gewicht und Wiederholungen jedes Satzes vom letzten Mal, den Wiederholungsbereich (z.B. 12–15 oder 8–12) legst du selbst fest.</p></div>
- ${DY().map((d,di)=>`<div class="ptitle"><h2>${esc(d.n)}</h2><span class="mute small sp">${esc(d.m||'')}</span><button class="btn" style="min-height:40px;padding:0 12px;font-size:14px" data-dedit="${di}" aria-label="Tag ${esc(d.n)} bearbeiten">Tag bearbeiten</button></div><div class="card">
-  ${d.ex.length?'':'<p class="mute" style="margin:0">Noch keine Übungen.</p>'}
-  ${d.ex.map((id,k)=>{const e=S.ex[id];return `<div class="pex">
-  <div style="grid-column:1/-1" class="row"><div class="sp"><div class="n">${esc(N(id))}</div><div class="small mute">${esc(D(id))}</div></div><button class="btn" style="min-height:40px;padding:0 14px;font-size:14px" data-ren="${id}" aria-label="${esc(N(id))} bearbeiten">Bearbeiten</button></div>
+ ${DY().length?`<div class="tabs" role="group" aria-label="Trainingstag">${DY().map((d,di)=>`<button data-pday="${di}" aria-pressed="${di===PD()}">${esc(d.n)}</button>`).join('')}</div>`:''}
+ ${DY().map((d,di)=>di!==PD()?'':`<div class="ptitle" style="margin-top:14px"><h2>${esc(d.n)}</h2><span class="mute small sp">${d.ex.length} ${d.ex.length===1?'Übung':'Übungen'}${d.ex.length?' · ca. '+Math.round(d.ex.reduce((p,id)=>p+NS(id)*(45+R(id)),0)/60)+' min':''}${d.m?' · '+esc(d.m):''}</span><button class="btn" style="min-height:40px;padding:0 12px;font-size:14px" data-dedit="${di}" aria-label="Tag ${esc(d.n)} bearbeiten">Tag bearbeiten</button></div><div class="card" style="padding:4px 10px 12px" id="pday">
+  ${d.ex.length?'':'<p class="mute" style="margin:10px 4px">Noch keine Übungen.</p>'}
+  ${d.ex.map((id,k)=>{const e=S.ex[id],op=popen===di+':'+id;return `<div class="pl${op?' open':''}" data-pl="${k}"><span class="grip" data-grip="${di}.${k}" aria-hidden="true">⋮⋮</span><button class="pb" data-pop="${di}:${id}" aria-expanded="${op}"><span class="tx"><div class="nm">${esc(N(id))}</div><div class="sub">${esc(D(id))}</div></span><span class="rt"><b>${NS(id)}×${TG(id)} · ${e.w==null?'– kg':kg(e.w)+' kg'}</b><div>${MAN(id)?'Manuell':'Automatisch'}</div></span><span class="chev">›</span></button></div>
+  ${op?`<div class="popen"><div class="pex">
   <div class="small mute" style="grid-column:1/-1">Nächstes Mal <b style="color:var(--ink)">${NS(id)}×${TG(id)}</b> · ${e.w==null?'Gewicht noch offen':kg(e.w)+' kg'} ${MAN(id)?'· manuell':pips(e.t)}</div>
   ${so(id,'Sätze',[1,2,3,4,5,6].map(n=>[n,n+(n===1?' Satz':' Sätze')]),NS(id),'sets')}
   ${so(id,'Steigerung',[['auto','Automatisch 6–10'],['man','Manuell']],MAN(id)?'man':'auto','mode')}
@@ -451,10 +483,14 @@ function vPlan(){
   ${so(id,'Pause',[...new Set([...RESTS,R(id)])].sort((a,b)=>a-b).map(v=>[v,mmss(v)+' min']),R(id),'rest')}
   ${so(id,'Gewichtssprung',[...new Set([...INCS,e.inc])].sort((a,b)=>a-b).map(v=>[v,v?'+'+kg(v)+' kg':'0 kg']),e.inc,'inc')}
   <div class="pf" style="grid-column:1/-1"><label for="no_${id}">Notiz</label><textarea id="no_${id}" data-note="${id}" maxlength="200" rows="2" placeholder="Keine Notiz">${esc(NOTE(id))}</textarea></div>
-  <div style="grid-column:1/-1" class="row"><button class="small mute sp" style="min-height:44px;padding:0;text-align:left" data-edit="${id}">${MAN(id)?'Gewicht/Wdh. festlegen':'Gewicht/Stufe anpassen'}</button>
-   <button class="btn" style="min-height:44px;padding:0 14px" data-mv="${di}.${k}.-1" aria-label="${esc(N(id))} nach oben"${k?'':' disabled'}>↑</button><button class="btn" style="min-height:44px;padding:0 14px" data-mv="${di}.${k}.1" aria-label="${esc(N(id))} nach unten"${k<d.ex.length-1?'':' disabled'}>↓</button><button class="btn ghost" style="min-height:44px;padding:0 12px;font-size:14px" data-del="${di}.${k}">Entfernen</button></div></div>`}).join('')}
+  <div style="grid-column:1/-1;flex-wrap:wrap" class="row"><button class="small mute sp" style="min-height:44px;padding:0;text-align:left" data-edit="${id}">${MAN(id)?'Gewicht/Wdh. festlegen':'Gewicht/Stufe anpassen'}</button>
+   <button class="btn" style="min-height:44px;padding:0 14px" data-mv="${di}.${k}.-1" aria-label="${esc(N(id))} nach oben"${k?'':' disabled'}>↑</button><button class="btn" style="min-height:44px;padding:0 14px" data-mv="${di}.${k}.1" aria-label="${esc(N(id))} nach unten"${k<d.ex.length-1?'':' disabled'}>↓</button><button class="btn ghost" style="min-height:44px;padding:0 12px;font-size:14px" data-del="${di}.${k}">Entfernen</button></div>
+  <div class="row" style="margin-top:8px"><button class="btn sp" style="min-height:44px;font-size:14px" data-ren="${id}">Bearbeiten</button></div></div>`:''}`}).join('')}
   <button class="btn ghost full" style="margin-top:12px" data-add="${di}">+ Übung hinzufügen</button></div>`).join('')}
- <button class="btn pri full" style="margin-top:22px" id="dadd"${S.act?' disabled':''}>+ Trainingstag hinzufügen</button>`;
+ <button class="btn pri full" style="margin-top:22px" id="dadd"${S.act?' disabled':''}>+ Trainingstag hinzufügen</button>
+ <div class="card" style="margin-top:22px"><h3 style="font-size:24px">Automatische Steigerung</h3>
+ <div class="rule">${[6,7,8,9,10].map(n=>`<div>${n}<span>${n===10?'dann +kg':'Wdh.'}</span></div>`).join('')}</div>
+ <p class="small mute" style="margin:0">Schaffst du in allen Sätzen das Ziel, steigt es beim nächsten Mal um 1 Wiederholung. Machst du in allen Sätzen mehr, übernimmt die App das: z.B. Ziel 7, geschafft 9/9/10, nächstes Mal 10. Bei 10 geht das Gewicht um deinen Sprung hoch und du startest wieder bei 6. Verpasst du das Ziel, bleibt es gleich. Nach ${FAILS} verpassten Trainings in Folge: Gewicht −10 % und neu aufbauen. Bei «Manuell» übernimmt die App Gewicht und Wiederholungen jedes Satzes vom letzten Mal, den Wiederholungsbereich (z.B. 12–15 oder 8–12) legst du selbst fest.</p></div>`;
 }
 
 function vStats(){
@@ -560,21 +596,33 @@ document.addEventListener('pointerdown',()=>{unlock();unlockV();keepAwake()},{pa
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;if(view==='more')loadV();summary=summary&&view==='today'?summary:null;try{history.replaceState(null,'','#'+view)}catch(err){}render();scrollTo(0,0)});
 addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(['today','plan','stats','more'].includes(v)&&v!==view){view=v;render()}});
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+/* Übungen im Plan per Ziehen verschieben */
+$('app').addEventListener('pointerdown',e=>{const g=e.target.closest('[data-grip]');if(!g)return;e.preventDefault();
+ const [di,k]=g.dataset.grip.split('.').map(Number),box=$('pday'),rows=[...box.querySelectorAll('.pl')],row=rows[k];if(!row)return;
+ const mids=rows.map(r=>{const b=r.getBoundingClientRect();return b.top+b.height/2}),y0=e.clientY;let to=k;row.classList.add('drag');
+ try{g.setPointerCapture(e.pointerId)}catch(err){}
+ const mv=ev=>{const dy=ev.clientY-y0;row.style.transform=`translateY(${dy}px)`;const y=mids[k]+dy;to=0;mids.forEach((m,x)=>{if(x!==k&&y>m)to++});if(to>k)to=Math.min(to,rows.length-1);
+  rows.forEach((r,x)=>{if(x===k)return;const h=row.offsetHeight;let sh=0;if(k<to&&x>k&&x<=to)sh=-h;if(k>to&&x<k&&x>=to)sh=h;r.style.transition='transform .15s';r.style.transform=sh?`translateY(${sh}px)`:''})};
+ const up=()=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',up);
+  if(to!==k){const L=DY()[di].ex;const [id]=L.splice(k,1);L.splice(to,0,id);popen=null;save();toast(N(id)+' verschoben')}render()};
+ g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up)});
 
 $('app').addEventListener('click',async e=>{
  const t=e.target.closest('button');if(!t)return;const a=S.act;
  if(t.dataset.pick!=null){pick=+t.dataset.pick;render();return}
  if(t.dataset.start!=null){start(+t.dataset.start);return}
+ if(t.dataset.exp!=null){const i=+t.dataset.exp;a.open=a.open||[];const k=a.open.indexOf(i);if(k>-1)a.open.splice(k,1);else a.open.push(i);save();render();toEx($('ex'+i));return}
+ if(t.dataset.later!=null){const i=+t.dataset.later,it=a.it.splice(i,1)[0];a.it.push(it);a.open=[];a.cur=i;save();render();const n=a.it[i];say('Okay, '+N(it.id)+' machen wir später. Jetzt: '+N(n.id)+'.',true);toast(N(it.id)+' ans Ende verschoben');setTimeout(()=>toEx($('ex'+i)),50);return}
  if(t.dataset.w!=null){const it=a.it[+t.dataset.w],inc=S.ex[it.id].inc||1;let w=parseFloat(String(it.w).replace(',','.'))||0;w=Math.max(0,Math.round((w+inc*+t.dataset.dir)*100)/100);it.w=w;save();render();return}
  if(t.dataset.r!=null){const [i,j]=t.dataset.r.split('.').map(Number);const s=a.it[i].s[j];s.r=Math.max(0,Math.min(50,s.r+ +t.dataset.dir));save();render();return}
  if(t.dataset.ok!=null){const [i,j]=t.dataset.ok.split('.').map(Number);const it=a.it[i];
   if(!(parseFloat(String(it.w).replace(',','.'))>=0)){toast('Zuerst Gewicht eintragen (0 für Körpergewicht)');$('w'+i)?.focus();return}
-  const s=it.s[j];s.ok=s.ok?0:1;
+  const s=it.s[j];s.ok=s.ok?0:1;if(s.ok&&it.s.every(x=>x.ok)&&a.open)a.open=a.open.filter(x=>x!==i);
   if(s.ok){a.cur=i;if(a.it.every(x=>x.s.every(y=>y.ok))){a.re=0;say('Letzter Satz erledigt. Stark gemacht!',true)}else{a.re=Date.now()+R(it.id)*1000;let txt=PICK(PRAISE)+' '+restTxt(R(it.id))+' Pause.';
    if(it.s.every(x=>x.ok)){const n=nextSet(a);if(n&&n.i!==i){const no=NOTE(n.id).trim();txt=PICK(PRAISE)+' '+N(it.id)+' ist erledigt. '+restTxt(R(it.id))+' Pause. Nächste Übung: '+N(n.id)+'.'+(no?' '+no+(/[.!?]$/.test(no)?'':'.'):'')}}
    say(txt,true)}}
   save();render();
-  if(s.ok&&it.s.every(x=>x.ok)&&a.it[i+1])setTimeout(()=>toEx($('ex'+(i+1))),250);
+  if(s.ok&&it.s.every(x=>x.ok)&&a.it[i+1]){const n=nextSet(a);setTimeout(()=>toEx($('ex'+(n?n.i:i+1))),250)}
   return}
  if(t.id==='finish'){const dn=a.it.reduce((p,it)=>p+it.s.filter(s=>s.ok).length,0);
   if(!dn){toast('Noch kein Satz abgehakt');return}
@@ -594,12 +642,12 @@ $('app').addEventListener('click',async e=>{
   $('mno').onclick=closeModal;$('pn').focus();
   $('myes').onclick=()=>{const n=$('pn').value.trim();if(!n){toast('Bitte einen Namen eingeben');$('pn').focus();return}
    if(ren)P().n=n;else{const k=$('pt').value;const days=k==='copy'?JSON.parse(JSON.stringify(P().days)).map(d=>({...d,id:'d'+uid()})):k==='ppl'?JSON.parse(JSON.stringify(DAYS)).map(d=>({...d,id:'d'+uid()})):[{id:'d'+uid(),n:'Tag 1',m:'',ex:[]}];
-    const np={id:'p'+uid(),n,next:0,days,cfg:k==='copy'?JSON.parse(JSON.stringify(P().cfg||{})):{}};S.progs.push(np);S.pa=np.id;pick=null}
+    const np={id:'p'+uid(),n,next:0,days,cfg:k==='copy'?JSON.parse(JSON.stringify(P().cfg||{})):{}};S.progs.push(np);S.pa=np.id;pick=null;pday=null}
    save();closeModal();render();toast(ren?'Programm umbenannt':'Programm «'+n+'» erstellt und aktiv')};return}
  if(t.id==='pdel'){const p=P();
   modal(`<h3>Programm löschen?</h3><p class="mute">«${esc(p.n)}» wird gelöscht. Deine Trainings im Verlauf und die Gewichte der Übungen bleiben erhalten.</p><div class="row"><button class="btn ghost sp" id="mno">Abbrechen</button><button class="btn pri sp" id="myes">Löschen</button></div>`);
   $('mno').onclick=closeModal;$('myes').onclick=()=>{S.progs=S.progs.filter(x=>x!==p);S.pa=S.progs[0].id;pick=null;save();closeModal();render();toast('Programm gelöscht')};return}
- if(t.id==='dadd'){const day={id:'d'+uid(),n:'Tag '+(DY().length+1),m:'',ex:[]};DY().push(day);save();render();toast(day.n+' hinzugefügt');return}
+ if(t.id==='dadd'){const day={id:'d'+uid(),n:'Tag '+(DY().length+1),m:'',ex:[]};DY().push(day);pday=DY().length-1;save();render();toast(day.n+' hinzugefügt');return}
  if(t.dataset.dedit){const di=+t.dataset.dedit,day=DY()[di];
   modal(`<h3>Trainingstag bearbeiten</h3><div class="pf" style="margin-top:12px"><label for="dn">Name</label><input id="dn" maxlength="24" autocomplete="off" value="${esc(day.n)}" placeholder="z.B. Oberkörper"></div>
   <div class="pf" style="margin-top:10px"><label for="dm">Beschreibung</label><input id="dm" maxlength="50" autocomplete="off" value="${esc(day.m||'')}" placeholder="z.B. Brust · Rücken · Arme"></div>
@@ -607,8 +655,10 @@ $('app').addEventListener('click',async e=>{
   ${S.act?'':`<button class="btn ghost full" style="margin-top:10px" id="ddel">Diesen Tag entfernen</button>`}`);
   $('mno').onclick=closeModal;
   $('myes').onclick=()=>{const n=$('dn').value.trim();if(!n){toast('Bitte einen Namen eingeben');return}day.n=n;day.m=$('dm').value.trim();save();closeModal();render()};
-  const dd=$('ddel');if(dd)dd.onclick=()=>{DY().splice(di,1);if(P().next>=DY().length)P().next=0;pick=null;save();closeModal();render();toast('Tag entfernt')};return}
- if(t.dataset.mv){const [di,k,dir]=t.dataset.mv.split('.').map(Number);const L=DY()[di].ex,n=k+dir;if(n<0||n>=L.length)return;[L[k],L[n]]=[L[n],L[k]];save();render();return}
+  const dd=$('ddel');if(dd)dd.onclick=()=>{DY().splice(di,1);if(P().next>=DY().length)P().next=0;pday=null;pick=null;save();closeModal();render();toast('Tag entfernt')};return}
+ if(t.dataset.pday!=null){pday=+t.dataset.pday;popen=null;render();return}
+ if(t.dataset.pop){popen=popen===t.dataset.pop?null:t.dataset.pop;render();return}
+ if(t.dataset.mv){const [di,k,dir]=t.dataset.mv.split('.').map(Number);const L=DY()[di].ex,n=k+dir;if(n<0||n>=L.length)return;[L[k],L[n]]=[L[n],L[k]];save();render();$('pday')?.querySelector(`[data-pop="${di}:${L[n]}"]`)?.scrollIntoView({block:'center'});return}
  if(t.dataset.del){const [di,k]=t.dataset.del.split('.').map(Number);const day=DY()[di],id=day.ex[k];
   modal(`<h3>Übung entfernen?</h3><p class="mute">${esc(N(id))} wird aus ${esc(day.n)} entfernt. Verlauf und Rekorde bleiben erhalten. Du kannst sie jederzeit wieder hinzufügen, dann mit den alten Werten.</p><div class="row"><button class="btn ghost sp" id="mno">Abbrechen</button><button class="btn pri sp" id="myes">Entfernen</button></div>`);
   $('mno').onclick=closeModal;$('myes').onclick=()=>{day.ex.splice(k,1);save();closeModal();render();toast(N(id)+' entfernt')};return}

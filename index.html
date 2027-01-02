@@ -328,7 +328,7 @@ function loadV(){const n=vall.length;try{vall=SY?Array.from(SY.getVoices()):[]}c
 if(SY){loadV();try{SY.addEventListener('voiceschanged',()=>{if(loadV()&&view==='more')render()})}catch(e){}try{SY.onvoiceschanged=()=>{if(loadV()&&view==='more')render()}}catch(e){}
  let tries=0;const vp=setInterval(()=>{if(loadV()&&view==='more')render();if(++tries>30)clearInterval(vp)},500)}
 const voiceByURI=u=>vall.find(v=>v.voiceURI===u);
-function voice(){return voiceByURI(S.vc)||vlist.find(v=>MALE.test(v.name))||vlist.find(v=>/de-CH|de-DE/i.test(v.lang))||vlist[0]||null}
+function voice(){return voiceByURI(S.vc)||vlist.find(v=>/anna/i.test(v.name))||vlist.find(v=>MALE.test(v.name))||vlist.find(v=>/de-CH|de-DE/i.test(v.lang))||vlist[0]||null}
 const keep=[];
 function say(txt,cut){if(!SY||!S.vo)return false;
  const go=()=>{try{try{SY.resume()}catch(e){}const u=new SpeechSynthesisUtterance(txt);const v=voice();if(v){u.voice=v;u.lang=v.lang}else u.lang='de-DE';const male=v&&MALE.test(v.name);u.pitch=male?.9:.6;u.rate=1.05;u.volume=1;keep.push(u);if(keep.length>12)keep.shift();SY.speak(u)}catch(e){}};
@@ -511,11 +511,11 @@ function vPlan(){
  ${DY().length?`<div class="tabs" role="group" aria-label="Trainingstag">${DY().map((d,di)=>`<button data-pday="${di}" aria-pressed="${di===PD()}">${esc(d.n)}</button>`).join('')}</div>`:''}
  ${DY().map((d,di)=>di!==PD()?'':`<div class="ptitle" style="margin-top:14px"><h2>${esc(d.n)}</h2><span class="mute small sp">${d.ex.length} ${d.ex.length===1?'Übung':'Übungen'}${d.ex.length?' · ca. '+Math.round(d.ex.reduce((p,id)=>p+NS(id)*(45+R(id)),0)/60)+' min':''}${d.m?' · '+esc(d.m):''}</span><button class="btn" style="min-height:40px;padding:0 12px;font-size:14px" data-dedit="${di}" aria-label="Tag ${esc(d.n)} bearbeiten">Tag bearbeiten</button></div><div class="card" style="padding:4px 10px 12px" id="pday">
   ${d.ex.length?'':'<p class="mute" style="margin:10px 4px">Noch keine Übungen.</p>'}
-  ${d.ex.map((id,k)=>{const e=S.ex[id],op=popen===di+':'+id;return `<div class="pl${op?' open':''}" data-pl="${k}"><span class="grip" data-grip="${di}.${k}" aria-hidden="true">⋮⋮</span><button class="pb" data-pop="${di}:${id}" aria-expanded="${op}"><span class="tx"><div class="nm">${esc(N(id))}</div><div class="sub">${esc(D(id))}</div></span><span class="rt"><b>${NS(id)}×${TG(id)} · ${e.w==null?'– kg':kg(e.w)+' kg'}</b><div>${MAN(id)?'Manuell':'Automatisch'}</div></span><span class="chev">›</span></button></div>
+  ${d.ex.map((id,k)=>{const e=S.ex[id],op=popen===di+':'+id;return `<div class="pl${op?' open':''}" data-pl="${k}"><span class="grip" data-grip="${di}.${k}" aria-hidden="true">⋮⋮</span><button class="pb" data-pop="${di}:${id}" aria-expanded="${op}"><span class="tx"><div class="nm">${esc(N(id))}</div><div class="sub">${esc(D(id))}</div></span><span class="rt"><b>${NS(id)}×${TG(id)} · ${e.w==null?'– kg':kg(e.w)+' kg'}</b><div>${MAN(id)?'Manuell':'Progression Autom.'}</div></span><span class="chev">›</span></button></div>
   ${op?`<div class="popen"><div class="pex">
   <div class="small mute" style="grid-column:1/-1">Nächstes Mal <b style="color:var(--ink)">${NS(id)}×${TG(id)}</b> · ${e.w==null?'Gewicht noch offen':kg(e.w)+' kg'} ${MAN(id)?'· manuell':pips(e.t)}</div>
   ${so(id,'Sätze',[1,2,3,4,5,6].map(n=>[n,n+(n===1?' Satz':' Sätze')]),NS(id),'sets')}
-  ${so(id,'Steigerung',[['auto','Automatisch 6–10'],['man','Manuell']],MAN(id)?'man':'auto','mode')}
+  ${so(id,'Steigerung',[['auto','Progression Autom. 6–10'],['man','Manuell']],MAN(id)?'man':'auto','mode')}
   ${MAN(id)?so(id,'Wdh. von',Array.from({length:50},(_,i)=>[i+1,i+1]),RLO(id),'rlo')+so(id,'Wdh. bis',Array.from({length:50},(_,i)=>[i+1,i+1]),RHI(id),'rhi'):''}
   ${so(id,'Pause',[...new Set([...RESTS,R(id)])].sort((a,b)=>a-b).map(v=>[v,mmss(v)+' min']),R(id),'rest')}
   ${so(id,'Gewichtssprung',[...new Set([...INCS,e.inc])].sort((a,b)=>a-b).map(v=>[v,v?'+'+kg(v)+' kg':'0 kg']),e.inc,'inc')}
@@ -525,7 +525,7 @@ function vPlan(){
   <div class="row" style="margin-top:8px"><button class="btn sp" style="min-height:44px;font-size:14px" data-ren="${id}">Bearbeiten</button></div></div>`:''}`}).join('')}
   <button class="btn ghost full" style="margin-top:12px" data-add="${di}">+ Übung hinzufügen</button></div>`).join('')}
  <button class="btn pri full" style="margin-top:22px" id="dadd"${S.act?' disabled':''}>+ Trainingstag hinzufügen</button>
- <div class="card" style="margin-top:22px"><h3 style="font-size:24px">Automatische Steigerung</h3>
+ <div class="card" style="margin-top:22px"><h3 style="font-size:24px">Progression Autom.</h3>
  <div class="rule">${[6,7,8,9,10].map(n=>`<div>${n}<span>${n===10?'dann +kg':'Wdh.'}</span></div>`).join('')}</div>
  <p class="small mute" style="margin:0">Schaffst du in allen Sätzen das Ziel, steigt es beim nächsten Mal um 1 Wiederholung. Machst du in allen Sätzen mehr, übernimmt die App das: z.B. Ziel 7, geschafft 9/9/10, nächstes Mal 10. Bei 10 geht das Gewicht um deinen Sprung hoch und du startest wieder bei 6. Verpasst du das Ziel, bleibt es gleich. Nach ${FAILS} verpassten Trainings in Folge: Gewicht −10 % und neu aufbauen. Bei «Manuell» übernimmt die App Gewicht und Wiederholungen jedes Satzes vom letzten Mal, den Wiederholungsbereich (z.B. 12–15 oder 8–12) legst du selbst fest.</p></div>`;
 }
@@ -599,8 +599,7 @@ function vMore(){
  ${SY?`<div class="pf" style="margin-top:10px"><label for="vsel">Stimme</label><select class="big" id="vsel">${vall.length?`<optgroup label="Deutsch">${vlist.map(v=>`<option value="${esc(v.voiceURI)}"${voice()===v?' selected':''}>${esc(v.name)} (${esc(v.lang)})${MALE.test(v.name)?' · männlich':''}</option>`).join('')}</optgroup><optgroup label="Andere Sprachen">${vall.filter(v=>!vlist.includes(v)).map(v=>`<option value="${esc(v.voiceURI)}"${voice()===v?' selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</optgroup>`:'<option>Standardstimme Deutsch</option>'}</select></div>
  <div class="row" style="margin-top:10px"><button class="btn pri" id="vtest">Stimme testen</button><button class="btn" id="vreload">Stimmen neu laden</button></div>
  <p class="small mute" id="vinfo">Gefunden: ${vlist.length} deutsche von ${vall.length} Stimmen${vlist.length?': '+esc(vlist.map(v=>v.name).join(', ')):''}.</p>
- ${vlist.some(v=>MALE.test(v.name))?'':`<p class="small" style="color:var(--warn)">Die App sieht keine deutsche Männerstimme. Sie nimmt so lange die Standardstimme etwas tiefer.</p>`}
- <p class="small mute">Männerstimme laden (gratis): iPhone-Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Deutsch › z.B. «Markus» oder «Yannick», am besten die Version «Erweitert». Danach diese Seite neu öffnen und die Stimme hier wählen.</p>`:`<p class="small" style="color:var(--warn)">Dieser Browser kann nicht sprechen.</p>`}
+ <p class="small mute">Aktuell gibt Apple für Web-Apps nur die deutsche Stimme «Anna» frei. Wähle sie oben in der Liste und tippe auf «Stimme testen». Stimmen wie «Markus» oder «Yannick» erscheinen zwar in den iPhone-Einstellungen, funktionieren in dieser App aber nicht.</p>`:`<p class="small" style="color:var(--warn)">Dieser Browser kann nicht sprechen.</p>`}
  <div class="row" style="margin-top:10px"><span class="sp">Signalton, wenn die Stimme aus ist</span><button class="btn" id="snd" aria-pressed="${S.snd}">${S.snd?'An':'Aus'}</button></div>
  <p class="small mute">Der Timer startet automatisch, wenn du einen Satz mit ✓ abhakst. Bei 10 Sekunden sagt der Trainer den nächsten Satz an, dann zählt er 5, 4, 3, 2, 1 und gibt dir einen Startspruch. Danach schliesst der Timer von selbst und die nächste Übung wird angezeigt. Bildschirm eingeschaltet lassen und Ton-Schalter am iPhone auf laut.</p></div>
  <div class="card"><h3 style="font-size:24px">Bildschirm</h3>

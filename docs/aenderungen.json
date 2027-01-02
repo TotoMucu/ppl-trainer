@@ -1,5 +1,14 @@
 [
   {
+    "v": 23,
+    "datum": "2. Januar 2027",
+    "punkte": [
+      "Die Steigerungsart heisst jetzt «Progression Autom.» statt «Automatisch».",
+      "Stimme: Die App wählt von sich aus die Stimme «Anna», die derzeit einzige von Apple für Web-Apps freigegebene deutsche Stimme.",
+      "Anleitung: Beschreibung der Trainerstimme korrigiert, nur «Anna» funktioniert aktuell."
+    ]
+  },
+  {
     "v": 22,
     "datum": "2. Januar 2027",
     "punkte": [
@@ -18,31 +27,45 @@
   {
     "v": 20,
     "datum": "2. Januar 2027",
-    "punkte": ["Anleitung: «created by BruLin» auf dem Titelblatt."]
+    "punkte": [
+      "Anleitung: «created by BruLin» auf dem Titelblatt."
+    ]
   },
   {
     "v": 19,
     "datum": "2. Januar 2027",
-    "punkte": ["Neu: Anleitung als PDF unter «Mehr»."]
+    "punkte": [
+      "Neu: Anleitung als PDF unter «Mehr»."
+    ]
   },
   {
     "v": 18,
     "datum": "2. Januar 2027",
-    "punkte": ["Neu: Persönliche Rekorde mit Meldung, Vibration und Ansage.", "Neu: Backup-Erinnerung nach 14 Tagen ohne Backup."]
+    "punkte": [
+      "Neu: Persönliche Rekorde mit Meldung, Vibration und Ansage.",
+      "Neu: Backup-Erinnerung nach 14 Tagen ohne Backup."
+    ]
   },
   {
     "v": 17,
     "datum": "2. Januar 2027",
-    "punkte": ["Startseite: «nächstes Training» auf eigener Zeile im Banner."]
+    "punkte": [
+      "Startseite: «nächstes Training» auf eigener Zeile im Banner."
+    ]
   },
   {
     "v": 16,
     "datum": "2. Januar 2027",
-    "punkte": ["Neu: Ausdauereinheiten eintragen, Ausdauer pro Woche, Ausdauer im Kalender."]
+    "punkte": [
+      "Neu: Ausdauereinheiten eintragen, Ausdauer pro Woche, Ausdauer im Kalender."
+    ]
   },
   {
     "v": 15,
     "datum": "2. Januar 2027",
-    "punkte": ["Training: «letztes Mal» pro Satz, fertige Übungen zuklappen, «Später».", "Plan: kompakte Liste mit Reitern, Übungen per Ziehen verschieben."]
+    "punkte": [
+      "Training: «letztes Mal» pro Satz, fertige Übungen zuklappen, «Später».",
+      "Plan: kompakte Liste mit Reitern, Übungen per Ziehen verschieben."
+    ]
   }
 ]

@@ -54,7 +54,7 @@ const seed = () => {
   const ctx = await b.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 2 });
   const pg = await ctx.newPage();
   await pg.addInitScript(() => {
-    Object.defineProperty(window, 'speechSynthesis', { value: { speak() {}, cancel() {}, resume() {}, getVoices() { return [{ name: 'Markus', lang: 'de-DE', voiceURI: 'de-markus' }, { name: 'Anna', lang: 'de-DE', voiceURI: 'de-anna' }, { name: 'Yannick', lang: 'de-DE', voiceURI: 'de-yannick' }]; }, addEventListener() {}, speaking: false, pending: false } });
+    Object.defineProperty(window, 'speechSynthesis', { value: { speak() {}, cancel() {}, resume() {}, getVoices() { return [{ name: 'Anna', lang: 'de-DE', voiceURI: 'de-anna' }]; }, addEventListener() {}, speaking: false, pending: false } });
     window.SpeechSynthesisUtterance = function (t) { this.text = t; };
   });
   const shot = async (name, opts = {}) => {

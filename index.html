@@ -377,6 +377,32 @@ const RES={up:'+1 Wdh.',weight:'Gewicht ↑',hold:'Wiederholen',deload:'Deload �
 
 /* ---------- Training ---------- */
 function start(d){unlock();const day=DY()[d];if(!day||!day.ex.length){toast('Dieser Tag hat noch keine Übungen');return}S.act={d,st:Date.now(),re:0,it:day.ex.map(id=>({id,w:S.ex[id].w??'',s:Array.from({length:NS(id)},(_,j)=>({r:MAN(id)&&S.ex[id].lr&&S.ex[id].lr.length?(S.ex[id].lr[j]??S.ex[id].lr[S.ex[id].lr.length-1]):LO(id),ok:0}))}))};pick=null;save();wake(true);render();scrollTo(0,0)}
+const HS=()=>H.filter(x=>x.k!=='c');
+const SPORTS=[['run','Laufen'],['bike','Velo'],['tread','Laufband'],['ell','Crosstrainer'],['row','Rudergerät'],['swim','Schwimmen'],['hike','Wandern'],['spin','Spinning'],['stair','Treppensteigen'],['oth','Andere']];
+const SPN=k=>(SPORTS.find(x=>x[0]===k)||[,'Ausdauer'])[1];
+const CCOL='#2dd4bf';
+const pace=(min,km)=>{if(!(km>0)||!(min>0))return '';const p=min/km,m=Math.floor(p),sec=Math.round((p-m)*60);return (sec===60?m+1+':00':m+':'+pad(sec))+' min/km'};
+const cTxt=x=>[SPN(x.sp),x.dur+' min',x.km>0?kg(x.km)+' km':'',pace(x.dur,x.km),x.hr?'Ø '+x.hr+' bpm':''].filter(Boolean).join(' · ');
+function cardioModal(x){const ed=!!x;x=x||{sp:S.lsp||'run',t:Date.now(),dur:'',km:'',hr:''};const d=new Date(x.t);const iso=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+ modal(`<h3>${ed?'Ausdauer bearbeiten':'Ausdauer eintragen'}</h3>
+ <div class="pf" style="margin-top:12px"><label for="csp">Sportart</label><select id="csp" class="big">${SPORTS.map(([k,n])=>`<option value="${k}"${k===x.sp?' selected':''}>${n}</option>`).join('')}</select></div>
+ <div class="pex" style="border:0;padding:10px 0 0"><div class="pf"><label for="cdt">Datum</label><input id="cdt" type="date" value="${iso}" max="${new Date().toISOString().slice(0,10)}"></div>
+ <div class="pf"><label for="cdu">Dauer (min)</label><input id="cdu" inputmode="numeric" value="${x.dur||''}" placeholder="z.B. 45"></div>
+ <div class="pf"><label for="ckm">Distanz (km)</label><input id="ckm" inputmode="decimal" value="${x.km?kg(x.km):''}" placeholder="optional"></div>
+ <div class="pf"><label for="chr">Ø Puls (bpm)</label><input id="chr" inputmode="numeric" value="${x.hr||''}" placeholder="optional"></div></div>
+ <p class="small mute" id="cpace" style="min-height:20px;margin:8px 0 4px"></p>
+ <div class="row"><button class="btn ghost sp" id="mno">Abbrechen</button><button class="btn pri sp" id="myes">Speichern</button></div>
+ ${ed?'<button class="btn ghost full" style="margin-top:10px" id="cdel">Eintrag löschen</button>':''}`);
+ const num=id=>parseFloat(($(id).value||'').replace(',','.'));
+ const up=()=>{const pc=pace(num('cdu'),num('ckm'));$('cpace').textContent=pc?'Tempo: '+pc:''};['cdu','ckm'].forEach(i=>$(i).addEventListener('input',up));up();
+ $('mno').onclick=closeModal;
+ $('myes').onclick=()=>{const dur=Math.round(num('cdu'));if(!(dur>0)){toast('Bitte die Dauer in Minuten eintragen');$('cdu').focus();return}
+  const [y,m,dd]=($('cdt').value||iso).split('-').map(Number);const base=new Date(y,m-1,dd);const now=new Date();
+  const t=dayKey(base.getTime())===dayKey(now.getTime())?now.getTime():(ed&&dayKey(x.t)===dayKey(base.getTime())?x.t:base.getTime()+18*36e5);
+  const km=num('ckm'),hr=Math.round(num('chr'));
+  const e={id:ed?x.id:uid(),k:'c',sp:$('csp').value,t,st:t,dur,km:km>0?Math.round(km*100)/100:0,hr:hr>0?hr:0,vol:0,it:[]};
+  if(ed){const i=H.findIndex(z=>z.id===x.id);if(i>-1)H[i]=e}else H.push(e);H.sort((a,b)=>a.t-b.t);S.lsp=e.sp;saveH();save();closeModal();render();toast(ed?'Eintrag gespeichert':SPN(e.sp)+' eingetragen')};
+ const dl=$('cdel');if(dl)dl.onclick=()=>{H=H.filter(z=>z.id!==x.id);saveH();closeModal();render();toast('Eintrag gelöscht')}}
 function lastOf(id){for(let i=H.length-1;i>=0;i--){const x=H[i].it.find(y=>y.id===id&&y.r&&y.r.length);if(x)return{...x,t0:H[i].t}}return null}
 function finish(){
  const a=S.act;const out=[];let vol=0;
@@ -411,7 +437,7 @@ function vToday(){
  if(S.act)return vWorkout();
  if(!DY().length)return `<section class="hero">${plate}<div class="sub">${esc(P().n)}</div><h1>Leer</h1><div class="sub">Dieses Programm hat noch keine Trainingstage.</div></section><button class="btn pri full" style="margin-top:14px" data-go="plan">Im Plan Tage hinzufügen</button>`;
  const d=Math.min(pick??P().next,DY().length-1),day=DY()[d];const totS=day.ex.reduce((p,id)=>p+NS(id),0);
- const cnt=H.length,wk=H.filter(s=>s.t>=monday(Date.now()).getTime()).length;
+ const cnt=HS().length,wk=HS().filter(s=>s.t>=monday(Date.now()).getTime()).length;
  const last=[...H].reverse().find(s=>s.d===day.id&&(!s.p||s.p===P().id));
  return `<section class="hero">${plate}
   <div class="sub">${esc(P().n)} · nächstes Training</div>
@@ -494,39 +520,45 @@ function vPlan(){
 }
 
 function vStats(){
- if(!H.length)return `<h1 style="font-size:44px;text-transform:uppercase">Verlauf</h1><div class="card"><p class="mute" style="margin:0">Noch keine Trainings. Nach deinem ersten Training siehst du hier Diagramme, Wochenvolumen, Rekorde und deinen Kalender.</p></div>`;
+ const addC='<button class="btn full" style="margin-top:12px" id="cadd">+ Ausdauer eintragen</button>';
+ if(!H.length)return `<h1 style="font-size:44px;text-transform:uppercase">Verlauf</h1>${addC}<div class="card"><p class="mute" style="margin:0">Noch keine Trainings. Nach deinem ersten Training siehst du hier Diagramme, Wochenvolumen, Rekorde und deinen Kalender.</p></div>`;
  const now=Date.now(),wk0=monday(now).getTime();
- const wk=[];for(let i=7;i>=0;i--){const s=wk0-i*7*864e5,e=s+7*864e5;wk.push({s,v:H.filter(x=>x.t>=s&&x.t<e).reduce((p,x)=>p+x.vol,0),n:H.filter(x=>x.t>=s&&x.t<e).length})}
+ const wk=[];for(let i=7;i>=0;i--){const s=wk0-i*7*864e5,e=s+7*864e5;const inW=H.filter(x=>x.t>=s&&x.t<e),st=inW.filter(x=>x.k!=='c'),cd=inW.filter(x=>x.k==='c');wk.push({s,v:st.reduce((p,x)=>p+x.vol,0),n:st.length,cm:cd.reduce((p,x)=>p+x.dur,0),ck:cd.reduce((p,x)=>p+(x.km||0),0)})}
+ const cmx=Math.max(1,...wk.map(w=>w.cm)),hasC=H.some(x=>x.k==='c');
  const mx=Math.max(1,...wk.map(w=>w.v));
  const streak=(()=>{let c=0;for(let i=wk.length-1;i>=0;i--){if(wk[i].n>=3)c++;else if(i===wk.length-1)continue;else break}return c})();
  // Kalender 12 Wochen
  const CC=['#ff5236','#4fb3e8','#ffc24a','#3ccf8e','#ff9c6b','#b48cff','#ffb4a6','#f3f0ea'];
  const progOf=s=>S.progs.find(p=>p.id===s.p)||S.progs.find(p=>p.days.some(d=>d.id===s.d))||null;
- const cal0=wk0-11*7*864e5,inWin=H.filter(x=>x.t>=cal0);
+ const cal0=wk0-11*7*864e5,inWin=HS().filter(x=>x.t>=cal0),cWin=H.filter(x=>x.k==='c'&&x.t>=cal0);
  const keyOf=x=>{const pr=progOf(x);return (pr?pr.id:(x.p||'?'))+'|'+x.d};
  const multi=new Set(inWin.map(x=>(progOf(x)||{id:x.p||'?'}).id)).size>1;
  const legend=[];const col={};
  inWin.forEach(x=>{const k=keyOf(x);if(col[k])return;col[k]=CC[legend.length%CC.length];const pr=progOf(x),d=dayOf(x);legend.push({c:col[k],l:(d?d.n:x.d)+(multi?' · '+(pr?pr.n:(x.pn||'')):'')})});
  const byDay={};inWin.forEach(x=>{const d=dayOf(x);byDay[dayKey(x.t)]={c:col[keyOf(x)],l:d?d.n:x.d}});
+ cWin.forEach(x=>{const k=dayKey(x.t),b=byDay[k];byDay[k]=b?{c:b.c,c2:CCOL,l:b.l+', '+SPN(x.sp)}:{c:CCOL,l:SPN(x.sp)}});if(cWin.length)legend.push({c:CCOL,l:'Ausdauer'});
  const isoW=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()+3-((d.getDay()+6)%7));const w1=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-w1)/864e5-3+((w1.getDay()+6)%7))/7)};
- const cal=['<span class="wd">KW</span>'+['Mo','Di','Mi','Do','Fr','Sa','So'].map((x,i)=>`<span class="wd${i>4?' we':''}">${x}</span>`).join('')];for(let w=11;w>=0;w--){const t0=wk0-w*7*864e5;const col=[`<span class="kw${w===0?' now':''}">${isoW(t0)}</span>`];for(let d=0;d<7;d++){const t=t0+d*864e5;const k=dayKey(t);col.push(`<button class="${k===dayKey(now)?'today':''}" data-cal="${k}"${byDay[k]?` style="background:${byDay[k].c}"`:''} aria-label="${esc(new Date(t).toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'})+(byDay[k]?', '+byDay[k].l:', kein Training'))}"></button>`)}cal.push(col.join(''))}
+ const cal=['<span class="wd">KW</span>'+['Mo','Di','Mi','Do','Fr','Sa','So'].map((x,i)=>`<span class="wd${i>4?' we':''}">${x}</span>`).join('')];for(let w=11;w>=0;w--){const t0=wk0-w*7*864e5;const col=[`<span class="kw${w===0?' now':''}">${isoW(t0)}</span>`];for(let d=0;d<7;d++){const t=t0+d*864e5;const k=dayKey(t);col.push(`<button class="${k===dayKey(now)?'today':''}" data-cal="${k}"${byDay[k]?` style="background:${byDay[k].c2?`linear-gradient(135deg,${byDay[k].c} 50%,${byDay[k].c2} 50%)`:byDay[k].c}"`:''} aria-label="${esc(new Date(t).toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'})+(byDay[k]?', '+byDay[k].l:', kein Training'))}"></button>`)}cal.push(col.join(''))}
  // Rekorde
  const pr={};H.forEach(s=>s.it.forEach(x=>{if(!x.r||!x.r.length)return;const b=Math.max(...x.r.map(r=>e1rm(x.w,r)));if(!pr[x.id]||b>pr[x.id].e)pr[x.id]={e:b,w:x.w,r:Math.max(...x.r),t:s.t}}));
  const opts=ALL().filter(id=>pr[id]);if(!pr[statEx]&&opts.length)statEx=opts[0];
  return `<h1 style="font-size:44px;text-transform:uppercase">Verlauf</h1>
- <div class="kpis"><div><b>${H.length}</b><span>Trainings</span></div><div><b>${streak}</b><span>Wochen mit 3×</span></div><div><b>${kg(Math.round(H.reduce((p,x)=>p+x.vol,0)/1000))}</b><span>Tonnen gesamt</span></div></div>
+ ${addC}
+ <div class="kpis"><div><b>${HS().length}</b><span>Krafttrainings</span></div><div><b>${streak}</b><span>Wochen mit 3×</span></div><div><b>${kg(Math.round(H.reduce((p,x)=>p+x.vol,0)/1000))}</b><span>Tonnen gesamt</span></div></div>
  <div class="card"><div class="row"><h3 style="font-size:24px" class="sp">Entwicklung pro Übung</h3></div>
  <label class="small mute" for="statsel">Übung</label><select class="big" id="statsel">${opts.map(id=>`<option value="${id}"${id===statEx?' selected':''}>${esc(N(id))}</option>`).join('')}</select>
  <svg id="chart" role="img" aria-label="Diagramm Gewicht und geschätztes Maximum"></svg>
  <div class="leg"><span><i style="background:var(--acc)"></i>Arbeitsgewicht</span><span><i style="background:var(--acc2)"></i>geschätztes 1RM</span></div></div>
  <div class="card"><h3 style="font-size:24px">Volumen pro Woche</h3><div class="small mute">Gewicht × Wiederholungen, alle Übungen</div>
  ${wk.map(w=>`<div class="vbar"><span class="mute">${new Date(w.s).toLocaleDateString('de-CH',{day:'numeric',month:'numeric'})}</span><div class="tr"><i style="width:${w.v/mx*100}%"></i></div><span>${w.v?kg(Math.round(w.v/100)/10)+' t':'–'}</span></div>`).join('')}</div>
+ ${hasC?`<div class="card"><h3 style="font-size:24px">Ausdauer pro Woche</h3><div class="small mute">Minuten, alle Sportarten · diese Woche ${wk[wk.length-1].cm} min</div>
+ ${wk.map(w=>`<div class="vbar"><span class="mute">${new Date(w.s).toLocaleDateString('de-CH',{day:'numeric',month:'numeric'})}</span><div class="tr"><i style="width:${w.cm/cmx*100}%;background:${CCOL}"></i></div><span>${w.cm?w.cm+' min':'–'}</span></div>`).join('')}</div>`:''}
  <div class="card"><h3 style="font-size:24px">Kalender</h3><div class="small mute">Letzte 12 Wochen mit Kalenderwoche (KW), ganz rechts die aktuelle</div><div class="cal">${cal.join('')}</div><div id="calinfo" class="mute" aria-live="polite">Tippe auf ein Feld, um Datum und Training zu sehen.</div>
  <div class="leg">${legend.length?legend.map(g=>`<span><i style="background:${g.c}"></i>${esc(g.l)}</span>`).join(''):'<span>Keine Trainings in diesem Zeitraum</span>'}</div></div>
  <div class="card pr"><h3 style="font-size:24px">Rekorde</h3><div class="small mute">Bester Satz, geschätztes Maximum nach Epley</div><ul>
  ${opts.map(id=>`<li><span>${esc(N(id))}<br><span class="small mute">${kg(pr[id].w)} kg × ${pr[id].r} · ${esc(dstr(pr[id].t))}</span></span><span class="tgt">${kg(Math.round(pr[id].e*2)/2)} kg</span></li>`).join('')}</ul></div>
- <div class="card hist"><h3 style="font-size:24px">Letzte Trainings</h3><ul>
- ${[...H].reverse().slice(0,12).map(s=>{const d=dayOf(s);return `<li><div class="row"><b>${esc(d?d.n:s.d)}</b>${s.pn?`<span class="chip">${esc(s.pn)}</span>`:''}<span class="mute small">${esc(dstr(s.t))} · ${s.dur} min · ${kg(s.vol)} kg</span></div>
+ <div class="card hist"><h3 style="font-size:24px">Letzte Einträge</h3><ul>
+ ${[...H].reverse().slice(0,12).map(s=>{if(s.k==='c')return `<li><button data-cedit="${s.id}" style="width:100%;text-align:left;padding:0"><div class="row"><b style="color:${CCOL}">${esc(SPN(s.sp))}</b><span class="chip">Ausdauer</span><span class="mute small">${esc(dstr(s.t))} · ${s.dur} min</span></div><div class="small mute" style="margin-top:4px">${esc(cTxt(s))} · antippen zum Bearbeiten</div></button></li>`;const d=dayOf(s);return `<li><div class="row"><b>${esc(d?d.n:s.d)}</b>${s.pn?`<span class="chip">${esc(s.pn)}</span>`:''}<span class="mute small">${esc(dstr(s.t))} · ${s.dur} min · ${kg(s.vol)} kg</span></div>
  <div class="small mute" style="margin-top:4px">${s.it.filter(x=>x.r&&x.r.length).map(x=>`${esc(N(x.id))} ${kg(x.w)}×${x.r.join('/')}`).join(' · ')}</div></li>`}).join('')}</ul></div>`;
 }
 
@@ -633,7 +665,9 @@ $('app').addEventListener('click',async e=>{
  if(t.id==='sumok'){summary=null;render();scrollTo(0,0);return}
  if(t.dataset.cal){const k=t.dataset.cal;document.querySelectorAll('.cal button.sel').forEach(b=>b.classList.remove('sel'));t.classList.add('sel');
   const [y,m,dd]=k.split('-').map(Number),dt=new Date(y,m-1,dd);const ds=H.filter(x=>dayKey(x.t)===k);const el=$('calinfo');el.classList.toggle('mute',!ds.length);
-  el.innerHTML='<b>'+esc(dt.toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</b><br>'+(ds.length?ds.map(x=>{const d=dayOf(x),pr=S.progs.find(p=>p.id===x.p);return esc((d?d.n:x.d)+(pr?' · '+pr.n:x.pn?' · '+x.pn:'')+' · '+x.dur+' min · '+kg(x.vol)+' kg')}).join('<br>'):'Kein Training');return}
+  el.innerHTML='<b>'+esc(dt.toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</b><br>'+(ds.length?ds.map(x=>{if(x.k==='c')return esc(cTxt(x));const d=dayOf(x),pr=S.progs.find(p=>p.id===x.p);return esc((d?d.n:x.d)+(pr?' · '+pr.n:x.pn?' · '+x.pn:'')+' · '+x.dur+' min · '+kg(x.vol)+' kg')}).join('<br>'):'Kein Training');return}
+ if(t.id==='cadd'){cardioModal();return}
+ if(t.dataset.cedit){const x=H.find(z=>z.id===t.dataset.cedit);if(x)cardioModal(x);return}
  if(t.dataset.go){view=t.dataset.go;render();scrollTo(0,0);return}
  if(t.id==='pren'||t.id==='pnew'){const ren=t.id==='pren';
   modal(`<h3>${ren?'Programm umbenennen':'Neues Programm'}</h3><div class="pf" style="margin-top:12px"><label for="pn">Name</label><input id="pn" maxlength="40" autocomplete="off" value="${ren?esc(P().n):''}" placeholder="z.B. Ganzkörper Winter"></div>

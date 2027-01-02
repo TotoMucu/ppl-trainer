@@ -104,7 +104,7 @@ nav button[aria-current=page] svg{stroke:var(--acc)}
 .ptitle h2{font-size:34px;text-transform:uppercase}
 .pex{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .pex:first-child{border-top:0}
-.pex .n{font-weight:600}
+.pex .n{font-weight:700;color:var(--acc);font-size:17px}
 .pex{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px}
 .pf label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
 .pf input{width:100%;height:44px;background:var(--card2);border:0;border-radius:10px;padding:0 12px;font-size:16px}
@@ -217,7 +217,7 @@ const DAYS=[
  {id:'legs',n:'Beine',m:'Oberschenkel · Po · Waden',ex:['sq','rdl','lp','lc','le','cr']}
 ];
 const SETS=3,MIN=6,MAX=10,FAILS=3;
-const INCS=[1,1.25,2,2.5,5,7.5,10];
+const INCS=[0,1,1.25,2,2.5,5,7.5,10];
 
 /* ---------- Helfer ---------- */
 const $=i=>document.getElementById(i);
@@ -329,7 +329,7 @@ function progress(id,w,reps){
  const hit=reps.length===NS(id)&&reps.every(r=>r>=e.t);
  let res;
  if(hit){e.f=0;if(e.t<MAX){e.t++;res='up'}else{e.w=Math.round((w+e.inc)*100)/100;e.t=MIN;res='weight'}}
- else{e.f++;if(e.f>=FAILS){e.w=Math.max(e.inc,Math.round(w*.9/e.inc)*e.inc);e.w=Math.round(e.w*100)/100;e.t=MIN;e.f=0;res='deload'}else res='hold'}
+ else{e.f++;if(e.f>=FAILS){e.w=e.inc>0?Math.max(e.inc,Math.round(w*.9/e.inc)*e.inc):w*.9;e.w=Math.round(e.w*100)/100;e.t=MIN;e.f=0;res='deload'}else res='hold'}
  return{res,t:before.t,nt:e.t,nw:e.w,f:e.f};
 }
 const RES={up:'+1 Wdh.',weight:'Gewicht ↑',hold:'Wiederholen',deload:'Deload −10%',skip:'Ausgelassen',man:'Manuell'};
@@ -341,7 +341,7 @@ function finish(){
  const a=S.act;const out=[];let vol=0;
  for(const it of a.it){
   const w=parseFloat(String(it.w).replace(',','.'));const done=it.s.filter(s=>s.ok).map(s=>s.r);
-  if(!done.length||!(w>0)){out.push({id:it.id,w:isNaN(w)?null:w,r:[],res:'skip'});continue}
+  if(!done.length||!(w>=0)){out.push({id:it.id,w:isNaN(w)?null:w,r:[],res:'skip'});continue}
   vol+=done.reduce((p,r)=>p+r*w,0);
   out.push({id:it.id,w,r:done,...progress(it.id,w,done)});
  }
@@ -439,7 +439,7 @@ function vPlan(){
   ${so(id,'Steigerung',[['auto','Automatisch 6–10'],['man','Manuell']],MAN(id)?'man':'auto','mode')}
   ${MAN(id)?so(id,'Wdh. von',Array.from({length:50},(_,i)=>[i+1,i+1]),RLO(id),'rlo')+so(id,'Wdh. bis',Array.from({length:50},(_,i)=>[i+1,i+1]),RHI(id),'rhi'):''}
   ${so(id,'Pause',[...new Set([...RESTS,R(id)])].sort((a,b)=>a-b).map(v=>[v,mmss(v)+' min']),R(id),'rest')}
-  ${so(id,'Gewichtssprung',[...new Set([...INCS,e.inc])].sort((a,b)=>a-b).map(v=>[v,'+'+kg(v)+' kg']),e.inc,'inc')}
+  ${so(id,'Gewichtssprung',[...new Set([...INCS,e.inc])].sort((a,b)=>a-b).map(v=>[v,v?'+'+kg(v)+' kg':'0 kg']),e.inc,'inc')}
   <div class="pf" style="grid-column:1/-1"><label for="no_${id}">Notiz</label><textarea id="no_${id}" data-note="${id}" maxlength="200" rows="2" placeholder="Keine Notiz">${esc(NOTE(id))}</textarea></div>
   <div style="grid-column:1/-1" class="row"><button class="small mute sp" style="min-height:44px;padding:0;text-align:left" data-edit="${id}">${MAN(id)?'Gewicht/Wdh. festlegen':'Gewicht/Stufe anpassen'}</button>
    <button class="btn" style="min-height:44px;padding:0 14px" data-mv="${di}.${k}.-1" aria-label="${esc(N(id))} nach oben"${k?'':' disabled'}>↑</button><button class="btn" style="min-height:44px;padding:0 14px" data-mv="${di}.${k}.1" aria-label="${esc(N(id))} nach unten"${k<d.ex.length-1?'':' disabled'}>↓</button><button class="btn ghost" style="min-height:44px;padding:0 12px;font-size:14px" data-del="${di}.${k}">Entfernen</button></div></div>`}).join('')}
@@ -554,10 +554,10 @@ $('app').addEventListener('click',async e=>{
  const t=e.target.closest('button');if(!t)return;const a=S.act;
  if(t.dataset.pick!=null){pick=+t.dataset.pick;render();return}
  if(t.dataset.start!=null){start(+t.dataset.start);return}
- if(t.dataset.w!=null){const it=a.it[+t.dataset.w],inc=S.ex[it.id].inc;let w=parseFloat(String(it.w).replace(',','.'))||0;w=Math.max(0,Math.round((w+inc*+t.dataset.dir)*100)/100);it.w=w;save();render();return}
+ if(t.dataset.w!=null){const it=a.it[+t.dataset.w],inc=S.ex[it.id].inc||1;let w=parseFloat(String(it.w).replace(',','.'))||0;w=Math.max(0,Math.round((w+inc*+t.dataset.dir)*100)/100);it.w=w;save();render();return}
  if(t.dataset.r!=null){const [i,j]=t.dataset.r.split('.').map(Number);const s=a.it[i].s[j];s.r=Math.max(0,Math.min(50,s.r+ +t.dataset.dir));save();render();return}
  if(t.dataset.ok!=null){const [i,j]=t.dataset.ok.split('.').map(Number);const it=a.it[i];
-  if(!(parseFloat(String(it.w).replace(',','.'))>0)){toast('Zuerst Gewicht eintragen');$('w'+i)?.focus();return}
+  if(!(parseFloat(String(it.w).replace(',','.'))>=0)){toast('Zuerst Gewicht eintragen (0 für Körpergewicht)');$('w'+i)?.focus();return}
   const s=it.s[j];s.ok=s.ok?0:1;
   if(s.ok){a.cur=i;if(a.it.every(x=>x.s.every(y=>y.ok))){a.re=0;say('Letzter Satz erledigt. Stark gemacht!',true)}else{a.re=Date.now()+R(it.id)*1000;let txt=PICK(PRAISE)+' '+restTxt(R(it.id))+' Pause.';
    if(it.s.every(x=>x.ok)){const n=nextSet(a);if(n&&n.i!==i){const no=NOTE(n.id).trim();txt=PICK(PRAISE)+' '+N(it.id)+' ist erledigt. '+restTxt(R(it.id))+' Pause. Nächste Übung: '+N(n.id)+'.'+(no?' '+no+(/[.!?]$/.test(no)?'':'.'):'')}}
@@ -606,7 +606,7 @@ $('app').addEventListener('click',async e=>{
   <div class="pf" style="margin-top:8px"><label for="cn">Name</label><input id="cn" maxlength="40" autocomplete="off" placeholder="z.B. Dips"></div>
   <div class="pf" style="margin-top:8px"><label for="cd">Kurzbeschreibung</label><input id="cd" maxlength="50" autocomplete="off" placeholder="z.B. Dipstation, Körpergewicht + Gurt"></div>
   <div class="pex" style="border:0;padding:8px 0 0"><div class="pf"><label for="cr">Pause</label><select id="cr">${RESTS.map(v=>`<option value="${v}"${v===90?' selected':''}>${mmss(v)} min</option>`).join('')}</select></div>
-  <div class="pf"><label for="ci">Gewichtssprung</label><select id="ci">${INCS.map(v=>`<option value="${v}"${v===2.5?' selected':''}>+${kg(v)} kg</option>`).join('')}</select></div></div>
+  <div class="pf"><label for="ci">Gewichtssprung</label><select id="ci">${INCS.map(v=>`<option value="${v}"${v===2.5?' selected':''}>${v?'+'+kg(v)+' kg':'0 kg'}</option>`).join('')}</select></div></div>
   <div class="row" style="margin-top:12px"><button class="btn ghost sp" id="mno">Abbrechen</button><button class="btn sp" id="cok">Eigene erstellen</button></div>`);
   $('mno').onclick=closeModal;
   $('aok').onclick=()=>{const id=$('alib').value;if(!id)return;if(!S.ex[id])S.ex[id]={w:null,t:MIN,f:0,inc:XE(id).inc};day.ex.push(id);save();closeModal();render();toast(N(id)+' hinzugefügt')};
@@ -624,7 +624,7 @@ $('app').addEventListener('click',async e=>{
   <label class="small mute" for="ew">Gewicht (kg)</label><input id="ew" class="big" style="width:100%;height:48px;background:var(--card2);border:0;border-radius:12px;padding:0 12px;font-size:16px;margin-bottom:10px" inputmode="decimal" value="${ex.w==null?'':esc(kg(ex.w))}">
   ${MAN(id)?`<div class="pex" style="border:0;padding:0 0 14px"><div class="pf"><label for="elo">Wdh. von</label><select id="elo">${Array.from({length:50},(_,i)=>i+1).map(n=>`<option${n===RLO(id)?' selected':''}>${n}</option>`).join('')}</select></div><div class="pf"><label for="ehi">Wdh. bis</label><select id="ehi">${Array.from({length:50},(_,i)=>i+1).map(n=>`<option${n===RHI(id)?' selected':''}>${n}</option>`).join('')}</select></div></div>`:`<label class="small mute" for="et">Ziel-Wiederholungen</label><select id="et" class="big" style="margin-bottom:14px">${[6,7,8,9,10].map(n=>`<option${n===ex.t?' selected':''}>${n}</option>`).join('')}</select>`}
   <div class="row"><button class="btn ghost sp" id="mno">Abbrechen</button><button class="btn pri sp" id="myes">Speichern</button></div>`);
-  $('mno').onclick=closeModal;$('myes').onclick=()=>{const w=parseFloat($('ew').value.replace(',','.'));ex.w=w>0?w:null;if(MAN(id)){const lo=+$('elo').value,hi=+$('ehi').value,c=PC(id);c.rlo=Math.min(lo,hi);c.rhi=Math.max(lo,hi)}else ex.t=+$('et').value;ex.f=0;save();closeModal();render()};return}
+  $('mno').onclick=closeModal;$('myes').onclick=()=>{const w=parseFloat($('ew').value.replace(',','.'));ex.w=w>=0?w:null;if(MAN(id)){const lo=+$('elo').value,hi=+$('ehi').value,c=PC(id);c.rlo=Math.min(lo,hi);c.rhi=Math.max(lo,hi)}else ex.t=+$('et').value;ex.f=0;save();closeModal();render()};return}
  if(t.id==='vo'){S.vo=!S.vo;save();if(S.vo){unlockV();say('Trainer ist bereit. Lass uns arbeiten!',true)}render();return}
  if(t.id==='wk'){S.wk=!S.wk;save();if(S.wk)keepAwake();else sleepOK();render();return}
  if(t.id==='vreload'){loadV();render();toast(vlist.length+' deutsche Stimmen gefunden');return}
@@ -655,7 +655,7 @@ $('app').addEventListener('change',e=>{
  if(t.dataset.sets){PC(t.dataset.sets).sets=+t.value;save();render();toast(N(t.dataset.sets)+': '+t.value+' Sätze');return}
  if(t.dataset.mode){const e=S.ex[t.dataset.mode];e.mode=t.value;if(t.value==='auto'){e.t=Math.min(MAX,Math.max(MIN,e.t));e.f=0}save();render();toast(N(t.dataset.mode)+': '+(t.value==='man'?'manuell':'automatische Steigerung'));return}
  if(t.dataset.rest){PC(t.dataset.rest).rest=+t.value;save();toast('Pause für '+N(t.dataset.rest)+': '+mmss(+t.value)+' min');return}
- if(t.dataset.wi!=null){const it=S.act.it[+t.dataset.wi];const w=parseFloat(t.value.replace(',','.'));it.w=w>0?Math.round(w*100)/100:'';save();render();return}
+ if(t.dataset.wi!=null){const it=S.act.it[+t.dataset.wi];const w=parseFloat(t.value.replace(',','.'));it.w=w>=0?Math.round(w*100)/100:'';save();render();return}
  if(t.dataset.inc){S.ex[t.dataset.inc].inc=+t.value;save();toast('Sprung für '+N(t.dataset.inc)+': +'+kg(+t.value)+' kg');return}
  if(t.id==='vsel'){S.vc=t.value;save();unlockV();say('So klinge ich. '+PICK(GO),true);return}
  if(t.id==='statsel'){statEx=t.value;drawChart();return}

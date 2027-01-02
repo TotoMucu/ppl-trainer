@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>PPL Trainer – Anleitung</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@page{size:A4}
+:root{--acc:#ff5236;--ink:#16171b;--mute:#5d616b;--line:#e6e3dd;--soft:#f6f4f0;--dark:#111216}
+*{box-sizing:border-box}
+body{margin:0;font:10pt/1.55 Inter,Helvetica,Arial,sans-serif;color:var(--ink)}
+h1,h2,h3,.bc{font-family:"Barlow Condensed",sans-serif;letter-spacing:.2px}
+h2{font-size:25pt;margin:0 0 4mm;line-height:1.05;display:flex;align-items:baseline;gap:3mm;break-after:avoid}
+h2 .no{color:var(--acc)}
+h3{font-size:14pt;margin:6mm 0 1.5mm;break-after:avoid}
+p{margin:0 0 2.5mm}
+section{break-before:page}
+section.first{break-before:auto}
+.lead{font-size:11pt;color:var(--mute);margin-bottom:5mm}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:0 0 3mm}
+ol.steps>li{counter-increment:s;position:relative;padding:0 0 2.2mm 9mm;break-inside:avoid}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:.2mm;width:6mm;height:6mm;border-radius:50%;background:var(--acc);color:#fff;font:700 9pt "Barlow Condensed",sans-serif;display:flex;align-items:center;justify-content:center}
+ul{padding-left:5mm;margin:0 0 3mm}ul li{margin-bottom:1mm}
+.row{display:flex;gap:7mm;align-items:flex-start}
+.row .txt{flex:1;min-width:0}
+.shot{flex:none;width:56mm;text-align:center}
+.shot img{width:56mm;border-radius:6mm;border:2.2mm solid var(--dark);display:block;box-shadow:0 2mm 5mm rgba(0,0,0,.12)}
+.shot .cap{font-size:8pt;color:var(--mute);margin-top:2mm}
+.shots{display:flex;gap:6mm;justify-content:center;margin:3mm 0 4mm}
+.tip{background:var(--soft);border-left:1.2mm solid var(--acc);border-radius:0 3mm 3mm 0;padding:3mm 4mm;margin:3mm 0;break-inside:avoid}
+.tip b:first-child{color:var(--acc)}
+.warn{background:#fff6e0;border-left-color:#e6a400}
+.warn b:first-child{color:#a97800}
+table{width:100%;border-collapse:collapse;margin:2mm 0 4mm;font-size:9.5pt;break-inside:avoid}
+th,td{text-align:left;padding:2mm 2.5mm;border-bottom:.3mm solid var(--line);vertical-align:top}
+th{font:700 10.5pt "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.5px;color:var(--mute)}
+.key{display:inline-block;background:var(--soft);border:.3mm solid var(--line);border-radius:1.5mm;padding:0 1.5mm;font-weight:600;font-size:9pt;white-space:nowrap}
+.prog{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5mm;margin:3mm 0}
+.prog div{background:var(--soft);border-radius:2mm;text-align:center;padding:2mm 0;font:700 15pt "Barlow Condensed",sans-serif}
+.prog div span{display:block;font:500 7.5pt Inter,sans-serif;color:var(--mute)}
+.prog div.hi{background:var(--acc);color:#fff}.prog div.hi span{color:#ffe3dc}
+/* Titelseite */
+.cover{height:257mm;display:flex;flex-direction:column;justify-content:space-between;background:var(--dark);color:#f3f0ea;border-radius:6mm;padding:18mm 16mm;position:relative;overflow:hidden}
+.cover .kb{position:absolute;right:-6mm;top:118mm;width:112mm;opacity:.95}
+.cover h1{font-size:58pt;line-height:.92;margin:0;text-transform:uppercase}
+.cover h1 span{color:var(--acc)}
+.cover .sub{font-size:14pt;color:#b9bac2;margin-top:6mm;max-width:95mm}
+.cover .meta{font-size:9.5pt;color:#9a9ca5;border-top:.3mm solid #30333c;padding-top:5mm;display:flex;justify-content:space-between}
+.toc{margin-top:2mm}
+.toc a{display:flex;align-items:baseline;gap:3mm;padding:2.4mm 0;border-bottom:.3mm solid var(--line);color:var(--ink);text-decoration:none;font-size:11pt}
+.toc a b{font:700 14pt "Barlow Condensed",sans-serif;color:var(--acc);width:8mm}
+.toc a span{color:var(--mute);font-size:9pt;margin-left:auto}
+</style></head><body>
+
+<div class="cover">
+ <div>
+  <div class="bc" style="font-size:13pt;letter-spacing:3px;color:var(--acc);text-transform:uppercase;margin-bottom:8mm">Anleitung</div>
+  <h1>PPL<br><span>Trainer</span></h1>
+  <div class="sub">Dein Krafttraining mit automatischer Steigerung, Trainerstimme und Verlauf. Schritt für Schritt erklärt.</div>
+ </div>
+ <svg class="kb" viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="182" rx="62" ry="8" fill="#000" opacity=".35"/><path d="M62 70 C62 28 138 28 138 70" fill="none" stroke="#3a3d46" stroke-width="16" stroke-linecap="round"/><path d="M70 66 C72 40 128 40 130 66" fill="none" stroke="#5a5e69" stroke-width="3" stroke-linecap="round" opacity=".6"/><circle cx="100" cy="118" r="58" fill="#24272f"/><path d="M64 96 a58 58 0 0 1 40 -34" fill="none" stroke="#3f434d" stroke-width="5" stroke-linecap="round"/><rect x="66" y="168" width="68" height="10" rx="5" fill="#1a1c22"/><path d="M78 124 L100 104 L122 124" fill="none" stroke="#ff5236" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 146 L100 126 L122 146" fill="none" stroke="#ff7a62" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+ <div class="meta"><span>App-Version <b data-ver></b></span><span>Stand <span data-date></span></span><span>totomucu.github.io/ppl-trainer</span></div>
+</div>
+
+<section>
+ <h2>Inhalt</h2>
+ <div class="toc">
+  <a href="#s1"><b>1</b>App installieren und aktualisieren</a>
+  <a href="#s2"><b>2</b>Die App im Überblick</a>
+  <a href="#s3"><b>3</b>Ein Training durchführen</a>
+  <a href="#s4"><b>4</b>So steigert die App deine Gewichte</a>
+  <a href="#s5"><b>5</b>Den Plan anpassen</a>
+  <a href="#s6"><b>6</b>Verlauf, Rekorde und Ausdauer</a>
+  <a href="#s7"><b>7</b>Einstellungen und Backup</a>
+  <a href="#s8"><b>8</b>Probleme lösen</a>
+ </div>
+ <div class="tip" style="margin-top:8mm"><b>Gut zu wissen.</b> Die App braucht kein Konto und läuft auch ohne Internet. Alle Daten liegen nur auf deinem iPhone. Zwei Personen mit je einem iPhone haben darum automatisch getrennte Programme und Verläufe.</div>
+</section>
+
+<section id="s1">
+ <h2><span class="no">1</span> App installieren und aktualisieren</h2>
+ <p class="lead">Die App ist eine Web-App. Du holst sie nicht aus dem App Store, sondern legst sie aus Safari auf den Home-Bildschirm.</p>
+ <h3>Installation</h3>
+ <ol class="steps">
+  <li>Öffne <b>Safari</b> auf dem iPhone. Andere Browser wie Chrome können die App nicht als Vollbild-App ablegen.</li>
+  <li>Gib die Adresse <b>totomucu.github.io/ppl-trainer</b> ein.</li>
+  <li>Tippe unten auf das Teilen-Symbol (Quadrat mit Pfeil nach oben).</li>
+  <li>Wähle <b>«Zum Home-Bildschirm»</b> und bestätige mit <b>«Hinzufügen»</b>.</li>
+  <li>Starte die App ab jetzt über das Kettlebell-Symbol. Sie öffnet sich im Vollbild und funktioniert auch offline.</li>
+ </ol>
+ <h3>Updates</h3>
+ <ol class="steps">
+  <li>Gibt es eine neue Version, erscheint beim Öffnen oben der Hinweis <b>«Neue Version verfügbar»</b>.</li>
+  <li>Tippe darauf. Die App lädt neu, deine Trainings und Einstellungen bleiben erhalten.</li>
+  <li>Unter <span class="key">Mehr</span> steht ganz oben die aktuelle Versionsnummer, zum Beispiel «Version <span data-ver></span>».</li>
+ </ol>
+ <div class="tip"><b>Kein Hinweis?</b> Schliesse die App ganz: vom unteren Rand nach oben wischen, kurz halten und die App nach oben wegwischen. Dann neu öffnen.</div>
+ <h3>Hochformat</h3>
+ <p>Die App ist fürs Hochformat gebaut. Drehst du das iPhone quer, erscheint «Bitte hochkant halten». Ganz sperren lässt sich die Drehung nur im Kontrollzentrum des iPhones über das Schloss-Symbol (Ausrichtungssperre).</p>
+</section>
+
+<section id="s2">
+ <h2><span class="no">2</span> Die App im Überblick</h2>
+ <div class="row">
+  <div class="txt">
+   <p class="lead">Unten findest du vier Bereiche. Du wechselst mit einem Tipp zwischen ihnen.</p>
+   <table>
+    <tr><th>Bereich</th><th>Was du dort machst</th></tr>
+    <tr><td><b>Training</b></td><td>Das nächste Training sehen und starten. Während eines Trainings siehst du hier alle Übungen und Sätze.</td></tr>
+    <tr><td><b>Plan</b></td><td>Programme, Trainingstage und Übungen zusammenstellen. Sätze, Pausen, Steigerung und Notizen pro Übung einstellen.</td></tr>
+    <tr><td><b>Verlauf</b></td><td>Fortschritt, Rekorde, Kalender und Ausdauereinheiten.</td></tr>
+    <tr><td><b>Mehr</b></td><td>Trainerstimme, Bildschirm, Backup, diese Anleitung.</td></tr>
+   </table>
+   <h3>Die Startseite</h3>
+   <ul>
+    <li>Das orange Banner zeigt dein Programm und das <b>nächste Training</b>, zum Beispiel «Push».</li>
+    <li>Darunter wählst du bei Bedarf einen anderen Tag, etwa «Beine» statt «Push».</li>
+    <li>«Heutige Vorgaben» listet jede Übung mit Sätzen, Wiederholungen und Gewicht, zum Beispiel «3×7 · 57.5 kg».</li>
+    <li>Ist ein Backup fällig, erscheint hier ein gelber Hinweis (siehe Kapitel 7).</li>
+   </ul>
+  </div>
+  <div class="shot"><img src="img/01-start.jpg"><div class="cap">Startseite mit nächstem Training</div></div>
+ </div>
+</section>
+
+<section id="s3">
+ <h2><span class="no">3</span> Ein Training durchführen</h2>
+ <p class="lead">Beispiel: Du machst heute Push. Vom Start bis zur Zusammenfassung sind es diese Schritte.</p>
+ <div class="row">
+  <div class="txt">
+   <ol class="steps">
+    <li>Tippe auf der Startseite auf <b>«Push-Training starten»</b>.</li>
+    <li><b>Gewicht prüfen.</b> Das Gewicht vom letzten Mal ist eingetragen. Mit − und + änderst du es um deinen Gewichtssprung, oder du tippst die Zahl direkt ein. Beim allerersten Training wählst du ein Gewicht, mit dem du etwa 6 bis 8 saubere Wiederholungen schaffst.</li>
+    <li><b>Satz machen, dann ✓ tippen.</b> Die Wiederholungen stehen schon auf dem Ziel. Das nächste ✓ ist orange umrandet. Hast du genau das Ziel geschafft, reicht ein Tipp auf ✓.</li>
+    <li><b>Mehr oder weniger geschafft?</b> Vor dem Abhaken mit − oder + die Zahl anpassen. Weniger als das Ziel wird gelb markiert.</li>
+    <li>Unter jedem Satz steht <b>«letztes Mal»</b>, zum Beispiel «letztes Mal 57.5 kg × 7». Bist du besser, zeigt die App nach dem Abhaken rosa «+2».</li>
+   </ol>
+  </div>
+  <div class="shot"><img src="img/02-training-start.jpg"><div class="cap">Training gestartet</div></div>
+ </div>
+ <h3>Pausentimer und Trainerstimme</h3>
+ <div class="row">
+  <div class="txt">
+   <ul>
+    <li>Nach jedem ✓ startet der Pausentimer unten automatisch mit der Pause dieser Übung.</li>
+    <li>Mit <span class="key">−15</span> und <span class="key">+15</span> verkürzt oder verlängerst du um 15 Sekunden. <span class="key">Weiter</span> beendet die Pause sofort.</li>
+    <li>Die Stimme lobt dich und nennt die Pausendauer. Bei 10 Sekunden sagt sie den nächsten Satz an, dann zählt sie 5, 4, 3, 2, 1 und gibt einen Startspruch.</li>
+    <li>Danach schliesst der Timer von selbst, und die App springt zur nächsten Übung.</li>
+    <li>Nach dem letzten Satz einer Übung sagt die Stimme die nächste Übung an und liest deine Notiz dazu vor.</li>
+   </ul>
+   <h3>Übungen zuklappen und verschieben</h3>
+   <ul>
+    <li>Ist eine Übung fertig, wird sie zu einer grünen Zeile, zum Beispiel «✓ Bankdrücken · 57.5 kg · 7/7/7». Ein Tipp darauf öffnet sie wieder.</li>
+    <li>Ist ein Gerät besetzt, tippe auf <span class="key">↓ Später</span>. Die Übung rutscht ans Ende, die nächste rückt nach.</li>
+    <li>«Technik-Hinweis» klappt eine kurze Ausführungsbeschreibung auf.</li>
+   </ul>
+  </div>
+  <div class="shot"><img src="img/03-training-laeuft.jpg"><div class="cap">Laufende Pause, fertige Übung zugeklappt</div></div>
+ </div>
+ <h3>Training abschliessen</h3>
+ <div class="row">
+  <div class="txt">
+   <ol class="steps">
+    <li>Tippe unten auf <b>«Training abschliessen»</b>. Sind noch Sätze offen, fragt die App nach.</li>
+    <li>Die Zusammenfassung zeigt Dauer und bewegte Kilos. Für jede Übung steht, was sich beim nächsten Mal ändert, zum Beispiel «→ 3×8 · 57.5 kg».</li>
+    <li>Neue <b>Rekorde</b> stehen in einer goldenen Karte mit dem bisherigen Bestwert.</li>
+    <li>Mit <b>«Fertig»</b> kehrst du zur Startseite zurück. Das nächste Training ist bereits gewählt.</li>
+   </ol>
+   <div class="tip"><b>Training verwerfen</b> löscht alle Eingaben dieses Trainings. Deine Vorgaben bleiben dann so, wie sie vorher waren.</div>
+  </div>
+  <div class="shot"><img src="img/04-zusammenfassung.jpg"><div class="cap">Zusammenfassung mit neuem Rekord</div></div>
+ </div>
+</section>
+
+<section id="s4">
+ <h2><span class="no">4</span> So steigert die App deine Gewichte</h2>
+ <p class="lead">Jede Übung hat eine von zwei Steigerungsarten. Du wählst sie im Plan pro Übung.</p>
+ <h3>Automatisch: erst Wiederholungen, dann Gewicht</h3>
+ <div class="prog"><div>6<span>Wdh.</span></div><div>7<span>Wdh.</span></div><div>8<span>Wdh.</span></div><div>9<span>Wdh.</span></div><div class="hi">10<span>dann +kg</span></div></div>
+ <ol class="steps">
+  <li>Du startest mit 3 Sätzen à 6 Wiederholungen.</li>
+  <li>Schaffst du in <b>allen</b> Sätzen das Ziel, steigt es beim nächsten Mal um 1 Wiederholung.</li>
+  <li>Machst du in allen Sätzen deutlich mehr, übernimmt die App das. Beispiel: Ziel 7, geschafft 9/9/10, nächstes Mal 10.</li>
+  <li>Bei 10 Wiederholungen geht das Gewicht um deinen Gewichtssprung hoch, zum Beispiel +2.5 kg, und du beginnst wieder bei 6.</li>
+  <li>Verpasst du das Ziel, bleibt es gleich. Rot steht dann «Noch 2× verpasst bis zum Deload».</li>
+  <li>Nach 3 verpassten Trainings in Folge senkt die App das Gewicht um 10 % (Deload), und du baust neu auf.</li>
+ </ol>
+ <h3>Manuell: du bestimmst selbst</h3>
+ <ul>
+  <li>Du legst einen <b>Wiederholungsbereich</b> fest, zum Beispiel 12–15 oder 8–12. Für eine feste Zahl stellst du «von» und «bis» gleich ein.</li>
+  <li>Die App übernimmt Gewicht und Wiederholungen jedes Satzes vom letzten Mal. Hast du 22 kg mit 10/11/9 gemacht, steht das beim nächsten Mal wieder so da.</li>
+  <li>Das Gewicht erhöhst du selbst im Training oder im Plan.</li>
+ </ul>
+ <div class="tip"><b>Körpergewicht.</b> Für Übungen wie Dips oder Klimmzüge trägst du 0 kg ein. Mit Gewichtssprung 0 kg bleibt das Gewicht nach 3×10 gleich, und die Wiederholungen beginnen wieder bei 6.</div>
+</section>
+
+<section id="s5">
+ <h2><span class="no">5</span> Den Plan anpassen</h2>
+ <div class="row">
+  <div class="txt">
+   <h3 style="margin-top:0">Programme</h3>
+   <p>Ein Programm ist eine Sammlung von Trainingstagen, zum Beispiel «Push / Pull / Beine» oder «Ganzkörper Winter». Du kannst mehrere speichern und jederzeit wechseln.</p>
+   <ul>
+    <li><b>Aktives Programm</b> wählt, welches Programm du trainierst.</li>
+    <li><b>Neues Programm</b> startet als Kopie, aus der Vorlage Push/Pull/Beine oder leer.</li>
+    <li><b>Umbenennen</b> und <b>Löschen</b> betreffen nur das gewählte Programm. Verlauf und Gewichte bleiben beim Löschen erhalten.</li>
+   </ul>
+   <h3>Trainingstage</h3>
+   <ul>
+    <li>Oben wählst du mit den Reitern den Tag, zum Beispiel «Push».</li>
+    <li><b>Tag bearbeiten</b> ändert Name und Beschreibung oder entfernt den Tag.</li>
+    <li><b>+ Trainingstag hinzufügen</b> steht ganz unten.</li>
+   </ul>
+   <h3>Übungen</h3>
+   <ul>
+    <li>Jede Übung ist eine Zeile mit Name, Ziel, Gewicht und Steigerungsart.</li>
+    <li><b>Verschieben:</b> Finger auf die Punkte ⋮⋮ links legen und nach oben oder unten ziehen.</li>
+    <li><b>+ Übung hinzufügen</b> bietet die Übungsbibliothek oder eine eigene Übung mit eigenem Namen.</li>
+   </ul>
+  </div>
+  <div class="shot"><img src="img/05-plan-liste.jpg"><div class="cap">Plan mit Reitern und Übungsliste</div></div>
+ </div>
+ <h3>Einstellungen einer Übung</h3>
+ <div class="row">
+  <div class="txt">
+   <p>Tippe auf eine Übung. Darunter öffnen sich ihre Einstellungen. Alles wird sofort gespeichert.</p>
+   <table>
+    <tr><th>Feld</th><th>Bedeutung</th></tr>
+    <tr><td>Sätze</td><td>1 bis 6 Sätze</td></tr>
+    <tr><td>Steigerung</td><td>Automatisch 6–10 oder Manuell mit Bereich «von / bis»</td></tr>
+    <tr><td>Pause</td><td>0:30 bis 5:00 Minuten</td></tr>
+    <tr><td>Gewichtssprung</td><td>0 bis 10 kg, um so viel steigt das Gewicht nach 3×10</td></tr>
+    <tr><td>Notiz</td><td>Bis 200 Zeichen, zum Beispiel «Sitz Stufe 4, Lehne Loch 2». Erscheint im Training und wird vorgelesen.</td></tr>
+   </table>
+   <ul>
+    <li><b>Gewicht/Stufe anpassen</b> setzt Gewicht und Ziel von Hand, etwa nach einer Verletzungspause.</li>
+    <li>Die Pfeile ↑ ↓ verschieben die Übung schrittweise, <b>Entfernen</b> nimmt sie aus dem Tag.</li>
+   </ul>
+   <div class="tip"><b>Pro Programm getrennt:</b> Sätze, Pause, Notiz und Wiederholungsbereich. <b>In allen Programmen gleich:</b> Gewicht, Fortschritt, Name, Beschreibung, Technik-Hinweis, Gewichtssprung und Steigerungsart.</div>
+  </div>
+  <div class="shot"><img src="img/06-plan-offen.jpg"><div class="cap">Geöffnete Einstellungen</div></div>
+ </div>
+ <h3>Name, Beschreibung und Technik-Hinweis</h3>
+ <div class="row">
+  <div class="txt">
+   <ol class="steps">
+    <li>Übung öffnen und auf <b>«Bearbeiten»</b> tippen.</li>
+    <li>Übungsname, Kurzbeschreibung und Technik-Hinweis frei ändern oder ergänzen. Beispiel: «Rudern sitzend» mit Beschreibung «Kabelzug, enger Griff».</li>
+    <li>Leere Felder bleiben leer. Nur der Name muss ausgefüllt sein.</li>
+    <li><b>Originaltexte wiederherstellen</b> holt die ursprünglichen Texte zurück.</li>
+   </ol>
+  </div>
+  <div class="shot"><img src="img/07-uebung-bearbeiten.jpg"><div class="cap">Übung bearbeiten</div></div>
+ </div>
+</section>
+
+<section id="s6">
+ <h2><span class="no">6</span> Verlauf, Rekorde und Ausdauer</h2>
+ <div class="row">
+  <div class="txt">
+   <h3 style="margin-top:0">Was du im Verlauf findest</h3>
+   <ul>
+    <li><b>Kennzahlen:</b> Anzahl Krafttrainings, Wochen in Folge mit mindestens 3 Trainings, bewegte Tonnen.</li>
+    <li><b>Entwicklung pro Übung:</b> Diagramm mit Arbeitsgewicht und geschätztem Maximalgewicht (1RM).</li>
+    <li><b>Volumen pro Woche:</b> Gewicht × Wiederholungen aller Übungen.</li>
+    <li><b>Rekorde:</b> dein bester Satz pro Übung. Rekorde der letzten 7 Tage tragen einen Pokal.</li>
+    <li><b>Letzte Einträge:</b> Krafttrainings und Ausdauereinheiten der Reihe nach.</li>
+   </ul>
+   <h3>Persönliche Rekorde</h3>
+   <p>Die App vergleicht jeden Satz mit deinem bisher besten. Schaffst du bei gleichem Gewicht mehr Wiederholungen oder hebst du mehr Gewicht, meldet sie sofort «Neuer Rekord», das iPhone vibriert, und die Stimme gratuliert. Pro Übung und Training geschieht das einmal.</p>
+  </div>
+  <div class="shot"><img src="img/08-verlauf.jpg"><div class="cap">Verlauf mit Kennzahlen</div></div>
+ </div>
+ <h3>Ausdauer eintragen</h3>
+ <div class="row">
+  <div class="txt">
+   <ol class="steps">
+    <li>Unter <span class="key">Verlauf</span> ganz oben auf <b>«+ Ausdauer eintragen»</b> tippen.</li>
+    <li>Sportart wählen, zum Beispiel Laufen, Velo oder Rudergerät.</li>
+    <li>Datum prüfen. Vorgabe ist heute, ein früherer Tag geht auch.</li>
+    <li><b>Dauer</b> in Minuten eintragen. Distanz und Ø Puls sind freiwillig.</li>
+    <li>Mit Distanz zeigt die App das Tempo, zum Beispiel «5:29 min/km».</li>
+    <li><b>Speichern.</b> Einen Eintrag änderst oder löschst du, indem du ihn unter «Letzte Einträge» antippst.</li>
+   </ol>
+   <div class="tip"><b>Apple Watch:</b> Eine Web-App kann Daten der Watch oder von Apple Health nicht selbst lesen. Übertrage Dauer, Distanz und Puls darum von Hand.</div>
+  </div>
+  <div class="shot"><img src="img/10-ausdauer-eintragen.jpg"><div class="cap">Ausdauereinheit eintragen</div></div>
+ </div>
+ <h3>Ausdauer pro Woche und Kalender</h3>
+ <div class="row">
+  <div class="txt">
+   <ul>
+    <li><b>Ausdauer pro Woche</b> zeigt die Minuten der letzten 8 Wochen als türkise Balken.</li>
+    <li>Der <b>Kalender</b> zeigt die letzten 12 Wochen. Oben stehen die Kalenderwochen, links die Wochentage.</li>
+    <li>Jeder Trainingstag hat seine Farbe, Ausdauer ist türkis. Ein schräg geteiltes Feld heisst: Kraft und Ausdauer am selben Tag.</li>
+    <li>Tippe auf ein Feld. Darunter erscheinen Datum und Training, zum Beispiel «Laufen · 45 min · 8.2 km».</li>
+   </ul>
+  </div>
+  <div class="shot"><img src="img/09-ausdauer-kalender.jpg"><div class="cap">Ausdauer pro Woche und Kalender</div></div>
+ </div>
+</section>
+
+<section id="s7">
+ <h2><span class="no">7</span> Einstellungen und Backup</h2>
+ <div class="row">
+  <div class="txt">
+   <h3 style="margin-top:0">Trainerstimme</h3>
+   <ul>
+    <li><b>Trainerstimme</b> schaltet Ansagen und Countdown ein oder aus.</li>
+    <li>Unter <b>Stimme</b> wählst du eine Stimme, mit <b>Stimme testen</b> hörst du sie.</li>
+    <li>Eine deutsche Männerstimme lädst du gratis: iPhone-Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Deutsch, zum Beispiel «Markus». Danach <b>Stimmen neu laden</b> tippen.</li>
+    <li><b>Signalton</b> piept am Ende der Pause, wenn die Stimme aus ist.</li>
+   </ul>
+   <h3>Bildschirm wach halten</h3>
+   <p>Ist die Option an, geht der Bildschirm während des Trainings nicht in den Ruhezustand. Steht dort «blockiert», stelle in den iPhone-Einstellungen › Anzeige &amp; Helligkeit › Automatische Sperre auf «Nie» und nach dem Training wieder zurück.</p>
+   <h3>Anleitung</h3>
+   <p>Unter <span class="key">Mehr</span> öffnet <b>«Anleitung als PDF»</b> dieses Dokument. Es wird bei jeder neuen Version der App mit angepasst.</p>
+  </div>
+  <div class="shot"><img src="img/11-mehr.jpg"><div class="cap">Einstellungen unter «Mehr»</div></div>
+ </div>
+ <h3>Backup: deine Daten sichern</h3>
+ <div class="row">
+  <div class="txt">
+   <div class="tip warn"><b>Wichtig.</b> Deine Trainings liegen nur auf diesem iPhone. Geht es verloren oder wechselst du das Handy, brauchst du ein Backup.</div>
+   <ol class="steps">
+    <li>Unter <span class="key">Mehr</span> auf <b>«Backup speichern»</b> tippen.</li>
+    <li>Im Teilen-Fenster <b>«In Dateien sichern»</b> wählen und zum Beispiel den Ordner iCloud Drive nehmen.</li>
+    <li>Alternativ kopiert <b>«Kopieren»</b> das Backup als Text, den du etwa in eine Notiz einfügst.</li>
+    <li>Unter dem Titel siehst du «Letztes Backup» mit Datum.</li>
+   </ol>
+   <h3>Backup-Erinnerung</h3>
+   <p>Nach 14 Tagen ohne Backup erscheint auf der Startseite ein gelber Hinweis. <b>«Jetzt sichern»</b> öffnet direkt das Teilen-Fenster, <b>«In 3 Tagen»</b> blendet ihn für 3 Tage aus.</p>
+   <h3>Backup einlesen</h3>
+   <ol class="steps">
+    <li>Auf dem neuen iPhone die App installieren (Kapitel 1).</li>
+    <li>Unter <span class="key">Mehr</span> auf <b>«Backup einlesen»</b> tippen und die gespeicherte Datei wählen.</li>
+    <li>Programme, Gewichte und Verlauf sind danach wieder da.</li>
+   </ol>
+  </div>
+  <div class="shot"><img src="img/12-backup-erinnerung.jpg"><div class="cap">Backup-Erinnerung auf der Startseite</div></div>
+ </div>
+</section>
+
+<section id="s8">
+ <h2><span class="no">8</span> Probleme lösen</h2>
+ <table>
+  <tr><th style="width:36%">Problem</th><th>Lösung</th></tr>
+  <tr><td><b>Man hört die Stimme nicht</b></td><td>Stummschalter an der iPhone-Seite auf laut stellen und die Lautstärke erhöhen. Unter «Mehr» prüfen, ob die Trainerstimme an ist, und «Stimme testen» tippen. Den Bildschirm während der Pause eingeschaltet lassen.</td></tr>
+  <tr><td><b>Die gewünschte Stimme fehlt in der Liste</b></td><td>Stimme in den iPhone-Einstellungen laden (Kapitel 7), dann «Stimmen neu laden» tippen. Manche erweiterten Stimmen gibt Apple für Web-Apps nicht frei. Dann eine andere Stimme wie «Markus» wählen.</td></tr>
+  <tr><td><b>Der Bildschirm sperrt sich</b></td><td>«Bildschirm wach halten» einschalten. Hilft das nicht, die Automatische Sperre fürs Training auf «Nie» stellen.</td></tr>
+  <tr><td><b>Das Bild dreht sich quer</b></td><td>Im Kontrollzentrum die Ausrichtungssperre (Schloss-Symbol) einschalten.</td></tr>
+  <tr><td><b>Das Update erscheint nicht</b></td><td>App ganz schliessen und neu öffnen. Unter «Mehr» an der Versionsnummer prüfen, ob die neue Version angekommen ist.</td></tr>
+  <tr><td><b>Eine Änderung im Plan hält nicht</b></td><td>Nach dem Tippen in ein Notizfeld einmal ausserhalb tippen, damit das Feld geschlossen und gespeichert wird.</td></tr>
+  <tr><td><b>Handywechsel oder iPhone verloren</b></td><td>Mit einem gespeicherten Backup wiederherstellen (Kapitel 7). Ohne Backup sind die Daten nicht zurückzuholen.</td></tr>
+  <tr><td><b>Neu anfangen</b></td><td>Unter «Mehr» › «Alles zurücksetzen» löscht alle Trainings und Gewichte. Vorher ein Backup machen.</td></tr>
+ </table>
+ <div class="tip" style="margin-top:8mm"><b>Viel Erfolg beim Training!</b> Diese Anleitung entspricht der App-Version <span data-ver></span>.</div>
+</section>
+</body></html>

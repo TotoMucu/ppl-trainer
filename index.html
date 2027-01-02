@@ -593,6 +593,7 @@ const ro=new ResizeObserver(()=>drawChart());
 
 function vMore(){
  return `<p class="small mute" id="appver" style="margin:0 0 2px">${window.__ver?'Version '+window.__ver:''}</p><h1 style="font-size:44px;text-transform:uppercase">Einstellungen</h1>
+ <div class="card"><h3 style="font-size:24px">Anleitung</h3><p class="small mute" style="margin:6px 0 10px">Alle Funktionen Schritt für Schritt erklärt, mit Bildern. Passt immer zur aktuellen Version.</p><a class="btn pri full" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="anleitung.pdf" target="_blank" rel="noopener">Anleitung als PDF öffnen</a></div>
  <div class="card"><h3 style="font-size:24px">Pausentimer & Trainerstimme</h3>
  <div class="row" style="margin-top:10px"><span class="sp">Trainerstimme (Countdown 5 bis 1)</span><button class="btn" id="vo" aria-pressed="${S.vo}">${S.vo?'An':'Aus'}</button></div>
  ${SY?`<div class="pf" style="margin-top:10px"><label for="vsel">Stimme</label><select class="big" id="vsel">${vall.length?`<optgroup label="Deutsch">${vlist.map(v=>`<option value="${esc(v.voiceURI)}"${voice()===v?' selected':''}>${esc(v.name)} (${esc(v.lang)})${MALE.test(v.name)?' · männlich':''}</option>`).join('')}</optgroup><optgroup label="Andere Sprachen">${vall.filter(v=>!vlist.includes(v)).map(v=>`<option value="${esc(v.voiceURI)}"${voice()===v?' selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</optgroup>`:'<option>Standardstimme Deutsch</option>'}</select></div>

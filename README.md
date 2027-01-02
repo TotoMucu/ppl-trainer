@@ -20,3 +20,13 @@ Mehr › Backup speichern sichert sie als Datei.
 
 In `sw.js` den Wert von `VERSION` erhöhen, dann committen und pushen.
 Beim nächsten Öffnen erscheint auf den iPhones «Neue Version verfügbar».
+
+## Anleitung (PDF)
+
+`anleitung.pdf` wird unter «Mehr» geöffnet. Quelle: `docs/anleitung.html`, Bilder in `docs/img/`.
+Bei **jeder** Änderung an der App die Anleitung mit anpassen und neu erzeugen:
+
+```
+python3 -m http.server 8766 &
+node docs/build.js      # macht neue Bildschirmfotos und anleitung.pdf
+```

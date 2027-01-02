@@ -1,5 +1,15 @@
 [
   {
+    "v": 24,
+    "datum": "2. Januar 2027",
+    "punkte": [
+      "Fehler behoben: Eine manipulierte Backup-Datei konnte fremden Code in die App einschleusen. Eingelesene Daten werden jetzt Feld für Feld geprüft.",
+      "Sicherheit: Die App führt nur noch ihren eigenen Programmcode aus. Eingeschleuster Code wird vom iPhone blockiert.",
+      "Datenschutz: Die Schriften sind jetzt in der App enthalten. Die App nimmt keinen Kontakt mehr zu Google oder anderen fremden Servern auf.",
+      "Anleitung: Neuer Abschnitt «Datenschutz und Sicherheit» in Kapitel 7."
+    ]
+  },
+  {
     "v": 23,
     "datum": "2. Januar 2027",
     "punkte": [

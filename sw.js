@@ -1,5 +1,5 @@
 // Bei jeder neuen Version VERSION erhöhen, dann bekommen die iPhones den Update-Hinweis.
-const VERSION = 'ppl-v17';
+const VERSION = 'ppl-v18';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {

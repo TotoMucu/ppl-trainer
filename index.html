@@ -148,6 +148,9 @@ nav button[aria-current=page] svg{stroke:var(--acc)}
 .rule div:last-child{background:var(--acc);color:#fff}
 .rule div:last-child span{color:#fff}
 /* stats */
+.prbox{background:linear-gradient(135deg,#3a2a12,#1b1d23);border:1px solid #ffc24a55}
+.prbox h3{color:var(--warn)}
+.bkrem{border:1px solid var(--warn);background:#2a2414}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .kpis div{background:var(--card);border-radius:16px;padding:14px}
 .kpis b{display:block;font:800 34px "Barlow Condensed",sans-serif;line-height:1}
@@ -289,6 +292,11 @@ const R=id=>PG(id,'rest')||XE(id).rest||90;
 const mmss=v=>Math.floor(v/60)+':'+pad(v%60);
 const RESTS=[30,45,60,75,90,105,120,150,180,210,240,300];
 const e1rm=(w,r)=>w*(1+r/30);
+const SCORE=(w,r)=>w>0?e1rm(w,r):r/1000;
+function bestOf(id,excl){let b=null;for(const h of H){if(h.k==='c'||h.id===excl)continue;for(const x of h.it){if(x.id!==id||!x.r||!x.r.length)continue;for(const r of x.r){const sc=SCORE(x.w,r);if(!b||sc>b.s)b={s:sc,w:x.w,r,t:h.t}}}}return b}
+const BKDAYS=14;
+function bkDue(){const hs=HS();if(!hs.length)return 0;const ref=S.lb||hs[0].t;if(S.bs&&Date.now()<S.bs)return 0;const d=Math.floor((Date.now()-ref)/864e5);return d>=BKDAYS?d:0}
+function bkDone(){S.lb=Date.now();S.bs=0;save()}
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 function fresh(){const ex={};for(const k in EX)ex[k]={w:null,t:MIN,f:0,inc:EX[k].inc};return{v:1,u:0,ex,next:0,act:null,snd:true,vo:true,wk:true,cx:{},progs:[{id:'p1',n:'Push / Pull / Beine',next:0,cfg:{},days:JSON.parse(JSON.stringify(DAYS))}],pa:'p1',cfgv:1}}
@@ -410,7 +418,8 @@ function finish(){
   const w=parseFloat(String(it.w).replace(',','.'));const done=it.s.filter(s=>s.ok).map(s=>s.r);
   if(!done.length||!(w>=0)){out.push({id:it.id,w:isNaN(w)?null:w,r:[],res:'skip'});continue}
   vol+=done.reduce((p,r)=>p+r*w,0);
-  out.push({id:it.id,w,r:done,...progress(it.id,w,done)});
+  const pb=bestOf(it.id),mx=Math.max(...done.map(r=>SCORE(w,r))),br=done.reduce((p,r)=>SCORE(w,r)>SCORE(w,p)?r:p,done[0]);
+  out.push({id:it.id,w,r:done,...progress(it.id,w,done),...(pb&&mx>pb.s+1e-9?{pr:1,pw:w,prr:br,pow:pb.w,por:pb.r}:{})});
  }
  const sess={id:uid(),p:P().id,pn:P().n,d:(DY()[a.d]||{id:'?'}).id,t:Date.now(),st:a.st,dur:Math.round((Date.now()-a.st)/60000),vol:Math.round(vol),it:out};
  H.push(sess);saveH();pushSession(sess);
@@ -444,6 +453,7 @@ function vToday(){
   <h1>${esc(day.n)}</h1><div class="sub">${esc(day.m||'')}</div>
   <div class="meta"><div><b>${day.ex.length}</b><span>Übungen</span></div><div><b>${totS}</b><span>Sätze</span></div><div><b>${wk}/3</b><span>diese Woche</span></div><div><b>~60</b><span>Minuten</span></div></div>
  </section>
+ ${bkDue()?`<div class="card bkrem"><div class="row"><b class="sp">💾 ${S.lb?'Letztes Backup vor '+bkDue()+' Tagen':'Zeit für ein Backup'}</b></div><p class="small mute" style="margin:4px 0 10px">${S.lb?'':'Du hast noch nie ein Backup gemacht. '}Deine Trainings liegen nur auf diesem iPhone. Ein Backup in «Dateien» oder iCloud schützt sie bei Verlust oder Handywechsel.</p><div class="row"><button class="btn pri sp" id="bknow">Jetzt sichern</button><button class="btn ghost" id="bklater">In 3 Tagen</button></div></div>`:''}
  <div class="daypick" role="group" aria-label="Trainingstag wählen">${DY().map((x,i)=>`<button data-pick="${i}" aria-pressed="${i===d}">${esc(x.n)}</button>`).join('')}</div>
  <div class="card prev"><div class="row"><h3 style="font-size:24px">Heutige Vorgaben</h3><span class="sp"></span><span class="small mute">${last?'zuletzt '+esc(dstr(last.t)):'erstes Mal'}</span></div>
  <ul>${day.ex.map(id=>{const e=S.ex[id];return `<li><div><div style="font-weight:600">${esc(N(id))}</div><div class="small mute">${esc(D(id))}${e.f?` · ${e.f}× verpasst`:''}</div>${NOTE(id)?`<div class="small" style="color:var(--acc2)">${esc(NOTE(id))}</div>`:''}</div><div style="text-align:right"><div class="tgt">${NS(id)}×${TG(id)} · ${e.w==null?'Gewicht wählen':kg(e.w)+' kg'}</div>${MAN(id)?'<span class="small mute">manuell</span>':pips(e.t)}</div></li>`}).join('')}</ul></div>
@@ -478,11 +488,12 @@ function vWorkout(){
 
 function vSummary(s){
  const day=dayOf(s)||{n:'Training'};
- const ups=s.it.filter(x=>x.res==='up'||x.res==='weight').length;
+ const ups=s.it.filter(x=>x.res==='up'||x.res==='weight').length,prs=s.it.filter(x=>x.pr);
  return `<section class="hero">${plate}<div class="sub">Training abgeschlossen</div><h1>Stark.</h1>
  <div class="meta"><div><b>${s.dur}</b><span>Minuten</span></div><div><b>${kg(s.vol)}</b><span>kg bewegt</span></div><div><b>${ups}/${s.it.length}</b><span>Übungen gesteigert</span></div></div></section>
+ ${prs.length?`<div class="card prbox"><h3 style="font-size:24px">🏆 ${prs.length===1?'Neuer Rekord':prs.length+' neue Rekorde'}</h3>${prs.map(x=>`<div class="row" style="margin-top:8px"><b class="sp">${esc(N(x.id))}</b><span class="tgt">${kg(x.pw)} kg × ${x.prr}</span></div><div class="small mute">bisher bestes: ${kg(x.pow)} kg × ${x.por}</div>`).join('')}</div>`:''}
  <div class="card"><h3 style="font-size:24px">Das ändert sich beim nächsten ${esc(day.n)}</h3>
- ${s.it.map(x=>`<div class="res"><div><div style="font-weight:600">${esc(N(x.id))}</div><div class="small mute">${x.res==='skip'?'nicht trainiert, Vorgabe bleibt':`heute ${kg(x.w)} kg · ${x.r.join(' / ')} · Ziel war ${x.t}`}</div>
+ ${s.it.map(x=>`<div class="res"><div><div style="font-weight:600">${esc(N(x.id))}${x.pr?' <span title="Neuer Rekord">🏆</span>':''}</div><div class="small mute">${x.res==='skip'?'nicht trainiert, Vorgabe bleibt':`heute ${kg(x.w)} kg · ${x.r.join(' / ')} · Ziel war ${x.t}`}</div>
  ${x.res==='skip'?'':`<div class="tgt" style="margin-top:4px">→ ${x.res==='man'?'nächstes Mal '+esc(String(x.nt))+' Wdh.':NS(x.id)+'×'+x.nt} · ${kg(x.nw)} kg</div>`}${x.res==='hold'?`<div class="small" style="color:#ff6b57;font-weight:600">Noch ${FAILS-x.f}× verpasst bis zum Deload</div>`:''}</div>
  <span class="tag ${x.res}">${resTxt(x)}</span></div>`).join('')}</div>
  <button class="btn pri full" style="margin-top:14px" id="sumok">Fertig</button>`;
@@ -556,7 +567,7 @@ function vStats(){
  <div class="card"><h3 style="font-size:24px">Kalender</h3><div class="small mute">Letzte 12 Wochen mit Kalenderwoche (KW), ganz rechts die aktuelle</div><div class="cal">${cal.join('')}</div><div id="calinfo" class="mute" aria-live="polite">Tippe auf ein Feld, um Datum und Training zu sehen.</div>
  <div class="leg">${legend.length?legend.map(g=>`<span><i style="background:${g.c}"></i>${esc(g.l)}</span>`).join(''):'<span>Keine Trainings in diesem Zeitraum</span>'}</div></div>
  <div class="card pr"><h3 style="font-size:24px">Rekorde</h3><div class="small mute">Bester Satz, geschätztes Maximum nach Epley</div><ul>
- ${opts.map(id=>`<li><span>${esc(N(id))}<br><span class="small mute">${kg(pr[id].w)} kg × ${pr[id].r} · ${esc(dstr(pr[id].t))}</span></span><span class="tgt">${kg(Math.round(pr[id].e*2)/2)} kg</span></li>`).join('')}</ul></div>
+ ${opts.map(id=>`<li><span>${esc(N(id))}<br><span class="small mute">${kg(pr[id].w)} kg × ${pr[id].r} · ${esc(dstr(pr[id].t))}</span></span><span class="tgt">${Date.now()-pr[id].t<7*864e5&&HS().filter(h=>h.it.some(x=>x.id===id&&x.r&&x.r.length)).length>1?'<span title="neu diese Woche">🏆 </span>':''}${kg(Math.round(pr[id].e*2)/2)} kg</span></li>`).join('')}</ul></div>
  <div class="card hist"><h3 style="font-size:24px">Letzte Einträge</h3><ul>
  ${[...H].reverse().slice(0,12).map(s=>{if(s.k==='c')return `<li><button data-cedit="${s.id}" style="width:100%;text-align:left;padding:0"><div class="row"><b style="color:${CCOL}">${esc(SPN(s.sp))}</b><span class="chip">Ausdauer</span><span class="mute small">${esc(dstr(s.t))} · ${s.dur} min</span></div><div class="small mute" style="margin-top:4px">${esc(cTxt(s))} · antippen zum Bearbeiten</div></button></li>`;const d=dayOf(s);return `<li><div class="row"><b>${esc(d?d.n:s.d)}</b>${s.pn?`<span class="chip">${esc(s.pn)}</span>`:''}<span class="mute small">${esc(dstr(s.t))} · ${s.dur} min · ${kg(s.vol)} kg</span></div>
  <div class="small mute" style="margin-top:4px">${s.it.filter(x=>x.r&&x.r.length).map(x=>`${esc(N(x.id))} ${kg(x.w)}×${x.r.join('/')}`).join(' · ')}</div></li>`}).join('')}</ul></div>`;
@@ -597,7 +608,7 @@ function vMore(){
  <p class="small mute">Wird nach dem ersten Antippen aktiv, sofern das iPhone es in diesem Fenster erlaubt. Steht hier «blockiert», hilft: iPhone-Einstellungen › Anzeige & Helligkeit › Automatische Sperre › «Nie» fürs Training, danach wieder zurückstellen.</p></div>
 <div class="card"><h3 style="font-size:24px">Backup</h3>
  <p class="small mute" style="margin-top:6px">${H.length} Trainings gespeichert. <span id="sync">Speicherung: ${esc(syncState)}</span></p>
- <div class="row"><button class="btn pri" id="exp">Backup speichern</button><button class="btn" id="copy">Kopieren</button><button class="btn" id="imp">Backup einlesen</button></div></div>
+ <p class="small" style="margin:6px 0 10px;color:${bkDue()?'var(--warn)':'var(--mute)'}">Letztes Backup: ${S.lb?esc(dstr(S.lb)):'noch keines'}</p><div class="row"><button class="btn pri" id="exp">Backup speichern</button><button class="btn" id="copy">Kopieren</button><button class="btn" id="imp">Backup einlesen</button></div></div>
  <div class="card"><h3 style="font-size:24px">Auf den Home-Bildschirm</h3>
  <p class="small mute" style="margin:6px 0 0">Öffne diesen Link in Safari, tippe auf Teilen und dann auf «Zum Home-Bildschirm». Die App startet dann mit dem Kettlebell-Symbol im Vollbild und funktioniert auch offline. Deine Daten liegen nur auf diesem iPhone. Mach ab und zu ein Backup und speichere es in «Dateien» oder iCloud.</p></div>
  <div class="card"><h3 style="font-size:24px">Neu starten</h3><p class="small mute" style="margin:6px 0 10px">Löscht alle Trainings und Gewichte auf diesem Gerät. Mach vorher ein Backup.</p><button class="btn ghost" id="reset">Alles zurücksetzen</button></div>`;
@@ -650,9 +661,10 @@ $('app').addEventListener('click',async e=>{
  if(t.dataset.ok!=null){const [i,j]=t.dataset.ok.split('.').map(Number);const it=a.it[i];
   if(!(parseFloat(String(it.w).replace(',','.'))>=0)){toast('Zuerst Gewicht eintragen (0 für Körpergewicht)');$('w'+i)?.focus();return}
   const s=it.s[j];s.ok=s.ok?0:1;if(s.ok&&it.s.every(x=>x.ok)&&a.open)a.open=a.open.filter(x=>x!==i);
-  if(s.ok){a.cur=i;if(a.it.every(x=>x.s.every(y=>y.ok))){a.re=0;say('Letzter Satz erledigt. Stark gemacht!',true)}else{a.re=Date.now()+R(it.id)*1000;let txt=PICK(PRAISE)+' '+restTxt(R(it.id))+' Pause.';
+  let prTxt='';if(s.ok&&!it.pr){const w=parseFloat(String(it.w).replace(',','.')),pb=bestOf(it.id);if(pb&&SCORE(w,s.r)>pb.s+1e-9){it.pr=1;prTxt='Neuer Rekord! ';toast('🏆 Neuer Rekord: '+N(it.id)+' '+kg(w)+' kg × '+s.r);if(navigator.vibrate)navigator.vibrate([60,40,60])}}
+  if(s.ok){a.cur=i;if(a.it.every(x=>x.s.every(y=>y.ok))){a.re=0;say(prTxt+'Letzter Satz erledigt. Stark gemacht!',true)}else{a.re=Date.now()+R(it.id)*1000;let txt=PICK(PRAISE)+' '+restTxt(R(it.id))+' Pause.';
    if(it.s.every(x=>x.ok)){const n=nextSet(a);if(n&&n.i!==i){const no=NOTE(n.id).trim();txt=PICK(PRAISE)+' '+N(it.id)+' ist erledigt. '+restTxt(R(it.id))+' Pause. Nächste Übung: '+N(n.id)+'.'+(no?' '+no+(/[.!?]$/.test(no)?'':'.'):'')}}
-   say(txt,true)}}
+   say(prTxt+txt,true)}}
   save();render();
   if(s.ok&&it.s.every(x=>x.ok)&&a.it[i+1]){const n=nextSet(a);setTimeout(()=>toEx($('ex'+(n?n.i:i+1))),250)}
   return}
@@ -728,16 +740,18 @@ $('app').addEventListener('click',async e=>{
  if(t.id==='vreload'){loadV();render();toast(vlist.length+' deutsche Stimmen gefunden');return}
  if(t.id==='vtest'){unlockV();say('Fünf. Vier. Drei. Zwei. Eins. '+PICK(GO),true);return}
  if(t.id==='snd'){S.snd=!S.snd;save();if(S.snd){unlock();beep()}render();return}
+ if(t.id==='bklater'){S.bs=Date.now()+3*864e5;save();render();toast('Erinnerung in 3 Tagen');return}
+ if(t.id==='bknow'){view='more';try{history.replaceState(null,'','#more')}catch(err){}render();scrollTo(0,0);$('exp')?.click();return}
  if(t.id==='exp'){const n='ppl-backup-'+dayKey(Date.now())+'.json';const blob=new Blob([backup()],{type:'application/json'});
-  try{const f=new File([blob],n,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'PPL Backup'});toast('Backup bereit');return}}catch(err){if(err&&err.name==='AbortError')return}
-  try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Backup gespeichert')}catch(err){showText()}return}
- if(t.id==='copy'){try{await navigator.clipboard.writeText(backup());toast('Backup kopiert. In Notizen einfügen.')}catch(err){showText()}return}
+  try{const f=new File([blob],n,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'PPL Backup'});bkDone();render();toast('Backup bereit');return}}catch(err){if(err&&err.name==='AbortError')return}
+  try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);bkDone();render();toast('Backup gespeichert')}catch(err){showText()}return}
+ if(t.id==='copy'){try{await navigator.clipboard.writeText(backup());bkDone();render();toast('Backup kopiert. In Notizen einfügen.')}catch(err){showText()}return}
  if(t.id==='imp'){modal(`<h3>Backup einlesen</h3><p class="small mute">Ersetzt alle Daten auf diesem Gerät.</p><div class="row" style="margin-bottom:10px"><button class="btn pri" id="mfile">Datei wählen</button></div><label class="small mute" for="mtxt">oder Text einfügen</label><textarea id="mtxt"></textarea><div class="row" style="margin-top:10px"><button class="btn ghost sp" id="mno">Abbrechen</button><button class="btn sp" id="myes">Text einlesen</button></div>`);
   $('mno').onclick=closeModal;$('mfile').onclick=()=>$('file').click();$('myes').onclick=()=>{closeModal();restore($('mtxt').value)};return}
  if(t.id==='reset'){modal(`<h3>Alles zurücksetzen?</h3><p class="mute">${H.length} Trainings und alle Gewichte werden gelöscht. Das lässt sich nicht rückgängig machen.</p><div class="row"><button class="btn ghost sp" id="mno">Abbrechen</button><button class="btn pri sp" id="myes">Löschen</button></div>`);
   $('mno').onclick=closeModal;$('myes').onclick=async()=>{const ids=H.map(s=>s.id);S=fresh();H=[];saveH();save();closeModal();render();};return}
 });
-function showText(){modal(`<h3>Backup</h3><p class="small mute">Text markieren, kopieren und z.B. in Notizen sichern.</p><textarea id="btxt" readonly></textarea><div class="row" style="margin-top:10px"><button class="btn pri sp" id="mno">Schliessen</button></div>`);$('btxt').value=backup();$('mno').onclick=closeModal}
+function showText(){bkDone();modal(`<h3>Backup</h3><p class="small mute">Text markieren, kopieren und z.B. in Notizen sichern.</p><textarea id="btxt" readonly></textarea><div class="row" style="margin-top:10px"><button class="btn pri sp" id="mno">Schliessen</button></div>`);$('btxt').value=backup();$('mno').onclick=closeModal}
 $('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;closeModal();f.text().then(restore);e.target.value=''});
 $('app').addEventListener('input',e=>{
  const t=e.target;

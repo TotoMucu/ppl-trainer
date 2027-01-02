@@ -243,8 +243,8 @@ const LO=id=>MAN(id)?RLO(id):S.ex[id].t;
 const MAN=id=>S.ex[id]?.mode==='man';
 const ALL=()=>[...Object.keys(EX),...Object.keys(S.cx||{})];
 const N=id=>S.ex[id]?.nm||XE(id).n||id;
-const D=id=>S.ex[id]?.ds||XE(id).eq||'';
-const T=id=>S.ex[id]?.tp||XE(id).tip||'';
+const D=id=>S.ex[id]?.dsX?'':(S.ex[id]?.ds||XE(id).eq||'');
+const T=id=>S.ex[id]?.tpX?'':(S.ex[id]?.tp||XE(id).tip||'');
 const R=id=>PG(id,'rest')||XE(id).rest||90;
 const mmss=v=>Math.floor(v/60)+':'+pad(v%60);
 const RESTS=[30,45,60,75,90,105,120,150,180,210,240,300];
@@ -399,7 +399,7 @@ function vWorkout(){
    <div class="reps"><button data-r="${i}.${j}" data-dir="-1" aria-label="Wiederholung weniger">−</button><span>${s.r}</span><small>Wdh.</small><button data-r="${i}.${j}" data-dir="1" aria-label="Wiederholung mehr">+</button></div>
    <button class="ok" data-ok="${i}.${j}" aria-pressed="${!!s.ok}" aria-label="Satz ${j+1} erledigt">✓</button></div>`).join('')}</div>
   ${L?`<div class="last">Letztes Mal: ${kg(L.w)} kg · ${L.r.join(' / ')} Wdh.</div>`:`<div class="last">Erstes Mal: Gewicht für ca. 6–8 saubere Wdh. wählen.</div>`}
-  <details class="tipd"><summary>Technik-Hinweis</summary><div class="tip" style="white-space:pre-line">${esc(T(it.id))}</div></details>
+  ${T(it.id)?`<details class="tipd"><summary>Technik-Hinweis</summary><div class="tip" style="white-space:pre-line">${esc(T(it.id))}</div></details>`:''}
  </article>`}).join('')}
  <button class="btn pri full" style="margin-top:16px;min-height:56px;font-size:18px" id="finish">Training abschliessen</button>
  <button class="btn ghost full" style="margin-top:10px" id="cancel">Training verwerfen</button>`;
@@ -439,7 +439,7 @@ function vPlan(){
   ${MAN(id)?so(id,'Wdh. von',Array.from({length:50},(_,i)=>[i+1,i+1]),RLO(id),'rlo')+so(id,'Wdh. bis',Array.from({length:50},(_,i)=>[i+1,i+1]),RHI(id),'rhi'):''}
   ${so(id,'Pause',[...new Set([...RESTS,R(id)])].sort((a,b)=>a-b).map(v=>[v,mmss(v)+' min']),R(id),'rest')}
   ${so(id,'Gewichtssprung',[...new Set([...INCS,e.inc])].sort((a,b)=>a-b).map(v=>[v,'+'+kg(v)+' kg']),e.inc,'inc')}
-  <div class="pf" style="grid-column:1/-1"><label for="no_${id}">Notiz</label><input id="no_${id}" data-note="${id}" value="${esc(NOTE(id))}" maxlength="80" autocomplete="off" placeholder="z.B. Sitz Stufe 4, Lehne Loch 2"></div>
+  <div class="pf" style="grid-column:1/-1"><label for="no_${id}">Notiz</label><input id="no_${id}" data-note="${id}" value="${esc(NOTE(id))}" maxlength="80" autocomplete="off" placeholder="Keine Notiz"></div>
   <div style="grid-column:1/-1" class="row"><button class="small mute sp" style="min-height:44px;padding:0;text-align:left" data-edit="${id}">${MAN(id)?'Gewicht/Wdh. festlegen':'Gewicht/Stufe anpassen'}</button>
    <button class="btn" style="min-height:44px;padding:0 14px" data-mv="${di}.${k}.-1" aria-label="${esc(N(id))} nach oben"${k?'':' disabled'}>↑</button><button class="btn" style="min-height:44px;padding:0 14px" data-mv="${di}.${k}.1" aria-label="${esc(N(id))} nach unten"${k<d.ex.length-1?'':' disabled'}>↓</button><button class="btn ghost" style="min-height:44px;padding:0 12px;font-size:14px" data-del="${di}.${k}">Entfernen</button></div></div>`}).join('')}
   <button class="btn ghost full" style="margin-top:12px" data-add="${di}">+ Übung hinzufügen</button></div>`).join('')}
@@ -612,11 +612,12 @@ $('app').addEventListener('click',async e=>{
   $('cok').onclick=()=>{const n=$('cn').value.trim();if(!n){toast('Bitte einen Namen eingeben');$('cn').focus();return}const id='c'+uid(),inc=+$('ci').value;S.cx[id]={n,eq:$('cd').value.trim(),inc,rest:+$('cr').value,tip:''};S.ex[id]={w:null,t:MIN,f:0,inc};day.ex.push(id);save();closeModal();render();toast(n+' erstellt')};return}
  if(t.dataset.ren){const id=t.dataset.ren,ex=S.ex[id];
   modal(`<h3>Übung bearbeiten</h3><div class="pf" style="margin-top:12px"><label for="rn">Übungsname</label><input id="rn" maxlength="40" autocomplete="off" value="${esc(N(id))}" placeholder="${esc(XE(id).n)}"></div>
-  <div class="pf" style="margin-top:10px"><label for="rd">Kurzbeschreibung</label><input id="rd" maxlength="50" autocomplete="off" value="${esc(D(id))}" placeholder="${esc(XE(id).eq)}"></div>
-  <div class="pf" style="margin-top:10px"><label for="rt">Technik-Hinweis</label><textarea id="rt" maxlength="400" style="font:16px/1.4 Inter,system-ui,sans-serif;min-height:110px" placeholder="${esc(XE(id).tip)}"></textarea></div>
-  <p class="small mute">Feld leeren stellt den ursprünglichen Text wieder her. Verlauf und Fortschritt bleiben erhalten.</p>
+  <div class="pf" style="margin-top:10px"><label for="rd">Kurzbeschreibung</label><input id="rd" maxlength="50" autocomplete="off" value="${esc(D(id))}" placeholder="Keine Beschreibung"></div>
+  <div class="pf" style="margin-top:10px"><label for="rt">Technik-Hinweis</label><textarea id="rt" maxlength="400" style="font:16px/1.4 Inter,system-ui,sans-serif;min-height:110px" placeholder="Kein Technik-Hinweis"></textarea></div>
+  <p class="small mute">Leere Felder bleiben leer. Nur der Übungsname muss ausgefüllt sein. Verlauf und Fortschritt bleiben erhalten.</p>
+  <button class="small mute" style="min-height:44px;padding:0;margin-bottom:6px" id="rorig">Originaltexte wiederherstellen</button>
   <div class="row"><button class="btn ghost sp" id="mno">Abbrechen</button><button class="btn pri sp" id="myes">Speichern</button></div>`);
-  $('rt').value=T(id);$('mno').onclick=closeModal;$('myes').onclick=()=>{const n=$('rn').value.trim(),d=$('rd').value.trim(),tp=$('rt').value.trim();ex.nm=n&&n!==XE(id).n?n:'';ex.ds=d&&d!==XE(id).eq?d:'';ex.tp=tp&&tp!==XE(id).tip?tp:'';save();closeModal();render();toast('Übung gespeichert')};$('rn').focus();return}
+  $('rt').value=T(id);$('mno').onclick=closeModal;$('rorig').onclick=()=>{$('rn').value=XE(id).n;$('rd').value=XE(id).eq||'';$('rt').value=XE(id).tip||''};$('myes').onclick=()=>{const n=$('rn').value.trim(),d=$('rd').value.trim(),tp=$('rt').value.trim();if(!n){toast('Bitte einen Übungsnamen eingeben');$('rn').focus();return}ex.nm=n!==XE(id).n?n:'';ex.ds=d&&d!==XE(id).eq?d:'';ex.dsX=!d;ex.tp=tp&&tp!==XE(id).tip?tp:'';ex.tpX=!tp;save();closeModal();render();toast('Übung gespeichert')};$('rn').focus();return}
  if(t.dataset.edit){const id=t.dataset.edit,ex=S.ex[id];
   modal(`<h3>${esc(N(id))}</h3><p class="small mute">${MAN(id)?'Manuelle Übung: Hier legst du Gewicht und Wiederholungsbereich fürs nächste Training fest.':'Nur ändern, wenn die Vorgabe nicht mehr passt, z.B. nach einer Pause oder Verletzung.'}</p>
   <label class="small mute" for="ew">Gewicht (kg)</label><input id="ew" class="big" style="width:100%;height:48px;background:var(--card2);border:0;border-radius:12px;padding:0 12px;font-size:16px;margin-bottom:10px" inputmode="decimal" value="${ex.w==null?'':esc(kg(ex.w))}">
@@ -647,7 +648,7 @@ $('app').addEventListener('input',e=>{
 $('app').addEventListener('change',e=>{
  const t=e.target;
  if(t.dataset.nm){if(!t.value.trim())t.value=XE(t.dataset.nm).n;toast('Name gespeichert');return}
- if(t.dataset.note){toast('Notiz gespeichert');return}
+ if(t.dataset.note){PC(t.dataset.note).note=t.value.trim();save();toast(t.value.trim()?'Notiz gespeichert':'Notiz gelöscht');return}
  if(t.id==='psel'){if(S.act)return;S.pa=t.value;pick=null;save();render();toast('Aktives Programm: '+P().n);return}
  if(t.dataset.rlo||t.dataset.rhi){const id=t.dataset.rlo||t.dataset.rhi,c=PC(id),v=+t.value;if(t.dataset.rlo){c.rlo=v;if(RHI(id)<v)c.rhi=v}else{c.rhi=v;if(RLO(id)>v)c.rlo=v}save();render();toast(N(id)+': '+TG(id)+' Wiederholungen');return}
  if(t.dataset.sets){PC(t.dataset.sets).sets=+t.value;save();render();toast(N(t.dataset.sets)+': '+t.value+' Sätze');return}

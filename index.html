@@ -527,7 +527,7 @@ function vMore(){
  <div class="row" style="margin-top:10px"><span class="sp">Bildschirm wach halten, solange die App offen ist</span><button class="btn" id="wk" aria-pressed="${S.wk}">${S.wk?'An':'Aus'}</button></div>
  <p class="small mute" id="wkinfo">Status: ${esc(wakeMode)}</p>
  <p class="small mute">Wird nach dem ersten Antippen aktiv, sofern das iPhone es in diesem Fenster erlaubt. Steht hier «blockiert», hilft: iPhone-Einstellungen › Anzeige & Helligkeit › Automatische Sperre › «Nie» fürs Training, danach wieder zurückstellen.</p></div>
- <div class="card"><h3 style="font-size:24px">Backup</h3>
+ <p class="small mute" id="appver" style="text-align:center;margin:0 0 10px">${window.__ver?'Version '+window.__ver:''}</p><div class="card"><h3 style="font-size:24px">Backup</h3>
  <p class="small mute" style="margin-top:6px">${H.length} Trainings gespeichert. <span id="sync">Speicherung: ${esc(syncState)}</span></p>
  <div class="row"><button class="btn pri" id="exp">Backup speichern</button><button class="btn" id="copy">Kopieren</button><button class="btn" id="imp">Backup einlesen</button></div></div>
  <div class="card"><h3 style="font-size:24px">Auf den Home-Bildschirm</h3>
@@ -683,12 +683,15 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAwake(
 /* ---------- Start ---------- */
 render();if(S.act)wake(true);try{screen.orientation?.lock?.('portrait').catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
- navigator.serviceWorker.register('sw.js').then(reg=>{
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+  reg.update().catch(()=>{});
   const offer=w=>{const e=$('upd');e.classList.add('on');e.onclick=()=>{e.textContent='Wird aktualisiert …';w.postMessage('skip')}};
   if(reg.waiting&&navigator.serviceWorker.controller)offer(reg.waiting);
   reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)offer(w)})});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})});
  }).catch(()=>{});
+ navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.ver){window.__ver=e.data.ver.replace('ppl-v','');const el=$('appver');if(el)el.textContent='Version '+window.__ver}});
+ navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage('ver')).catch(()=>{});
  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded)return;reloaded=true;location.reload()});
 }
 }

@@ -109,6 +109,7 @@ nav button[aria-current=page] svg{stroke:var(--acc)}
 .pf label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
 .pf input{width:100%;height:44px;background:var(--card2);border:0;border-radius:10px;padding:0 12px;font-size:16px}
 .pf select{width:100%}
+.pf textarea{width:100%;min-height:68px;background:var(--card2);color:var(--ink);border:0;border-radius:10px;padding:10px 12px;font:16px/1.4 Inter,system-ui,sans-serif;resize:vertical;field-sizing:content}
 .note{margin-top:8px;background:#ff523622;color:var(--acc2);border-radius:10px;padding:6px 10px;font-size:14px}
 .pex select{background:var(--card2);border:0;border-radius:10px;height:44px;padding:0 10px;font-size:16px}
 .rule{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:14px 0 8px}
@@ -391,7 +392,7 @@ function vWorkout(){
  <div class="small mute">${dn} von ${tot} Sätzen</div><div class="bar"><i style="width:${tot?dn/tot*100:0}%"></i></div>
  ${a.it.map((it,i)=>{const e=S.ex[it.id],x=XE(it.id),L=lastOf(it.id),all=it.s.every(s=>s.ok);
   return `<article class="card ex${all?' doneall':''}" id="ex${i}">
-  <div class="row"><div class="sp"><h3>${esc(N(it.id))}</h3><div class="eq">${esc(D(it.id))}</div>${NOTE(it.id)?`<div class="note"><b>Notiz:</b> ${esc(NOTE(it.id))}</div>`:''}</div></div>
+  <div class="row"><div class="sp"><h3>${esc(N(it.id))}</h3><div class="eq">${esc(D(it.id))}</div>${NOTE(it.id)?`<div class="note" style="white-space:pre-line"><b>Notiz:</b> ${esc(NOTE(it.id))}</div>`:''}</div></div>
   <div class="goal"><span class="chip">Ziel <b>${it.s.length}×${TG(it.id)}</b> ${MAN(it.id)?'':pips(e.t)}</span>${MAN(it.id)?'<span class="chip">Manuell</span>':''}<span class="chip">Pause <b>${mmss(R(it.id))}</b></span>${e.f?`<span class="chip" style="color:var(--warn)">${e.f}/${FAILS} verpasst</span>`:''}</div>
   <div class="wrow"><span class="mute small" style="width:60px">Gewicht</span>
    <div class="step"><button data-w="${i}" data-dir="-1" aria-label="Gewicht weniger">−</button><input id="w${i}" data-wi="${i}" inputmode="decimal" value="${esc(it.w===''?'':kg(it.w))}" placeholder="kg" aria-label="Gewicht in kg ${esc(x.n)}"><button data-w="${i}" data-dir="1" aria-label="Gewicht mehr">+</button></div><span class="mute">kg</span></div>
@@ -439,7 +440,7 @@ function vPlan(){
   ${MAN(id)?so(id,'Wdh. von',Array.from({length:50},(_,i)=>[i+1,i+1]),RLO(id),'rlo')+so(id,'Wdh. bis',Array.from({length:50},(_,i)=>[i+1,i+1]),RHI(id),'rhi'):''}
   ${so(id,'Pause',[...new Set([...RESTS,R(id)])].sort((a,b)=>a-b).map(v=>[v,mmss(v)+' min']),R(id),'rest')}
   ${so(id,'Gewichtssprung',[...new Set([...INCS,e.inc])].sort((a,b)=>a-b).map(v=>[v,'+'+kg(v)+' kg']),e.inc,'inc')}
-  <div class="pf" style="grid-column:1/-1"><label for="no_${id}">Notiz</label><input id="no_${id}" data-note="${id}" value="${esc(NOTE(id))}" maxlength="80" autocomplete="off" placeholder="Keine Notiz"></div>
+  <div class="pf" style="grid-column:1/-1"><label for="no_${id}">Notiz</label><textarea id="no_${id}" data-note="${id}" maxlength="200" rows="2" placeholder="Keine Notiz">${esc(NOTE(id))}</textarea></div>
   <div style="grid-column:1/-1" class="row"><button class="small mute sp" style="min-height:44px;padding:0;text-align:left" data-edit="${id}">${MAN(id)?'Gewicht/Wdh. festlegen':'Gewicht/Stufe anpassen'}</button>
    <button class="btn" style="min-height:44px;padding:0 14px" data-mv="${di}.${k}.-1" aria-label="${esc(N(id))} nach oben"${k?'':' disabled'}>↑</button><button class="btn" style="min-height:44px;padding:0 14px" data-mv="${di}.${k}.1" aria-label="${esc(N(id))} nach unten"${k<d.ex.length-1?'':' disabled'}>↓</button><button class="btn ghost" style="min-height:44px;padding:0 12px;font-size:14px" data-del="${di}.${k}">Entfernen</button></div></div>`}).join('')}
   <button class="btn ghost full" style="margin-top:12px" data-add="${di}">+ Übung hinzufügen</button></div>`).join('')}

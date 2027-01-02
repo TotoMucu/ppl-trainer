@@ -440,7 +440,7 @@ function vToday(){
  const cnt=HS().length,wk=HS().filter(s=>s.t>=monday(Date.now()).getTime()).length;
  const last=[...H].reverse().find(s=>s.d===day.id&&(!s.p||s.p===P().id));
  return `<section class="hero">${plate}
-  <div class="sub">${esc(P().n)} · nächstes Training</div>
+  <div class="sub">${esc(P().n)}<br>nächstes Training</div>
   <h1>${esc(day.n)}</h1><div class="sub">${esc(day.m||'')}</div>
   <div class="meta"><div><b>${day.ex.length}</b><span>Übungen</span></div><div><b>${totS}</b><span>Sätze</span></div><div><b>${wk}/3</b><span>diese Woche</span></div><div><b>~60</b><span>Minuten</span></div></div>
  </section>

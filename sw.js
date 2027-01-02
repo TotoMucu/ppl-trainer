@@ -1,5 +1,5 @@
 // Bei jeder neuen Version VERSION erhöhen, dann bekommen die iPhones den Update-Hinweis.
-const VERSION = 'ppl-v20';
+const VERSION = 'ppl-v21';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './anleitung.pdf', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -20,7 +20,8 @@ self.addEventListener('fetch', e => {
   }
   if (url.origin !== location.origin) return;
   // App-Dateien: zuerst aus dem Speicher, damit die App offline startet
-  if (req.mode === 'navigate') {
+  // Seitenaufrufe der App selbst aus dem Speicher; andere Dateien wie das PDF normal liefern
+  if (req.mode === 'navigate' && (url.pathname.endsWith('/') || url.pathname.endsWith('/index.html'))) {
     e.respondWith(caches.match('./index.html').then(hit => hit || fetch(req)));
     return;
   }

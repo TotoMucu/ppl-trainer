@@ -127,11 +127,15 @@ nav button[aria-current=page] svg{stroke:var(--acc)}
 .vbar i{display:block;height:16px;border-radius:5px;background:var(--acc)}
 .vbar .tr{background:var(--card2);border-radius:5px}
 .vbar span:last-child{text-align:right;color:var(--mute)}
-.cal{display:grid;grid-template-columns:24px repeat(12,minmax(0,1fr));grid-template-rows:repeat(7,auto);grid-auto-flow:column;gap:4px;margin-top:10px;align-items:center}
+.cal{display:grid;grid-template-columns:24px repeat(12,minmax(0,1fr));grid-template-rows:repeat(8,auto);grid-auto-flow:column;gap:4px;margin-top:10px;align-items:center}
 .cal .wd{font-size:12px;color:var(--mute);line-height:1}
 .cal .wd.we{color:var(--acc2)}
-.cal i{aspect-ratio:1;border-radius:4px;background:var(--card2)}
-.cal i.today{outline:1px solid var(--ink)}
+.cal .kw{font-size:12px;color:var(--mute);text-align:center;line-height:1;padding-bottom:2px}
+.cal .kw.now{color:var(--ink);font-weight:700}
+.cal button{aspect-ratio:1;border-radius:4px;background:var(--card2);padding:0;min-width:0;width:100%}
+.cal button.sel{outline:2px solid var(--acc);outline-offset:1px}
+#calinfo{margin-top:10px;background:var(--card2);border-radius:12px;padding:10px 12px;font-size:14px;min-height:44px}
+.cal .today{outline:1px solid var(--ink)}
 .leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
 .leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .pr li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
@@ -468,7 +472,8 @@ function vStats(){
  const legend=[];const col={};
  inWin.forEach(x=>{const k=keyOf(x);if(col[k])return;col[k]=CC[legend.length%CC.length];const pr=progOf(x),d=dayOf(x);legend.push({c:col[k],l:(d?d.n:x.d)+(multi?' · '+(pr?pr.n:(x.pn||'')):'')})});
  const byDay={};inWin.forEach(x=>{const d=dayOf(x);byDay[dayKey(x.t)]={c:col[keyOf(x)],l:d?d.n:x.d}});
- const cal=[['Mo','Di','Mi','Do','Fr','Sa','So'].map((x,i)=>`<span class="wd${i>4?' we':''}">${x}</span>`).join('')];for(let w=11;w>=0;w--){const col=[];for(let d=0;d<7;d++){const t=wk0-w*7*864e5+d*864e5;const k=dayKey(t);col.push(`<i class="${k===dayKey(now)?'today':''}"${byDay[k]?` style="background:${byDay[k].c}"`:''} title="${esc(k+(byDay[k]?' · '+byDay[k].l:''))}"></i>`)}cal.push(col.join(''))}
+ const isoW=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()+3-((d.getDay()+6)%7));const w1=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-w1)/864e5-3+((w1.getDay()+6)%7))/7)};
+ const cal=['<span class="wd">KW</span>'+['Mo','Di','Mi','Do','Fr','Sa','So'].map((x,i)=>`<span class="wd${i>4?' we':''}">${x}</span>`).join('')];for(let w=11;w>=0;w--){const t0=wk0-w*7*864e5;const col=[`<span class="kw${w===0?' now':''}">${isoW(t0)}</span>`];for(let d=0;d<7;d++){const t=t0+d*864e5;const k=dayKey(t);col.push(`<button class="${k===dayKey(now)?'today':''}" data-cal="${k}"${byDay[k]?` style="background:${byDay[k].c}"`:''} aria-label="${esc(new Date(t).toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'})+(byDay[k]?', '+byDay[k].l:', kein Training'))}"></button>`)}cal.push(col.join(''))}
  // Rekorde
  const pr={};H.forEach(s=>s.it.forEach(x=>{if(!x.r||!x.r.length)return;const b=Math.max(...x.r.map(r=>e1rm(x.w,r)));if(!pr[x.id]||b>pr[x.id].e)pr[x.id]={e:b,w:x.w,r:Math.max(...x.r),t:s.t}}));
  const opts=ALL().filter(id=>pr[id]);if(!pr[statEx]&&opts.length)statEx=opts[0];
@@ -480,7 +485,7 @@ function vStats(){
  <div class="leg"><span><i style="background:var(--acc)"></i>Arbeitsgewicht</span><span><i style="background:var(--acc2)"></i>geschätztes 1RM</span></div></div>
  <div class="card"><h3 style="font-size:24px">Volumen pro Woche</h3><div class="small mute">Gewicht × Wiederholungen, alle Übungen</div>
  ${wk.map(w=>`<div class="vbar"><span class="mute">${new Date(w.s).toLocaleDateString('de-CH',{day:'numeric',month:'numeric'})}</span><div class="tr"><i style="width:${w.v/mx*100}%"></i></div><span>${w.v?kg(Math.round(w.v/100)/10)+' t':'–'}</span></div>`).join('')}</div>
- <div class="card"><h3 style="font-size:24px">Kalender</h3><div class="small mute">Letzte 12 Wochen, jede Spalte eine Woche, ganz rechts die aktuelle</div><div class="cal">${cal.join('')}</div>
+ <div class="card"><h3 style="font-size:24px">Kalender</h3><div class="small mute">Letzte 12 Wochen mit Kalenderwoche (KW), ganz rechts die aktuelle</div><div class="cal">${cal.join('')}</div><div id="calinfo" class="mute" aria-live="polite">Tippe auf ein Feld, um Datum und Training zu sehen.</div>
  <div class="leg">${legend.length?legend.map(g=>`<span><i style="background:${g.c}"></i>${esc(g.l)}</span>`).join(''):'<span>Keine Trainings in diesem Zeitraum</span>'}</div></div>
  <div class="card pr"><h3 style="font-size:24px">Rekorde</h3><div class="small mute">Bester Satz, geschätztes Maximum nach Epley</div><ul>
  ${opts.map(id=>`<li><span>${esc(N(id))}<br><span class="small mute">${kg(pr[id].w)} kg × ${pr[id].r} · ${esc(dstr(pr[id].t))}</span></span><span class="tgt">${kg(Math.round(pr[id].e*2)/2)} kg</span></li>`).join('')}</ul></div>
@@ -578,6 +583,9 @@ $('app').addEventListener('click',async e=>{
    $('myes').onclick=()=>{closeModal();finish()};$('mno').onclick=closeModal}else finish();return}
  if(t.id==='cancel'){modal(`<h3>Training verwerfen?</h3><p class="mute">Alle Eingaben dieses Trainings gehen verloren. Deine Vorgaben bleiben unverändert.</p><div class="row"><button class="btn ghost sp" id="mno">Zurück</button><button class="btn pri sp" id="myes">Verwerfen</button></div>`);$('myes').onclick=cancel;$('mno').onclick=closeModal;return}
  if(t.id==='sumok'){summary=null;render();scrollTo(0,0);return}
+ if(t.dataset.cal){const k=t.dataset.cal;document.querySelectorAll('.cal button.sel').forEach(b=>b.classList.remove('sel'));t.classList.add('sel');
+  const [y,m,dd]=k.split('-').map(Number),dt=new Date(y,m-1,dd);const ds=H.filter(x=>dayKey(x.t)===k);const el=$('calinfo');el.classList.toggle('mute',!ds.length);
+  el.innerHTML='<b>'+esc(dt.toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</b><br>'+(ds.length?ds.map(x=>{const d=dayOf(x),pr=S.progs.find(p=>p.id===x.p);return esc((d?d.n:x.d)+(pr?' · '+pr.n:x.pn?' · '+x.pn:'')+' · '+x.dur+' min · '+kg(x.vol)+' kg')}).join('<br>'):'Kein Training');return}
  if(t.dataset.go){view=t.dataset.go;render();scrollTo(0,0);return}
  if(t.id==='pren'||t.id==='pnew'){const ren=t.id==='pren';
   modal(`<h3>${ren?'Programm umbenennen':'Neues Programm'}</h3><div class="pf" style="margin-top:12px"><label for="pn">Name</label><input id="pn" maxlength="40" autocomplete="off" value="${ren?esc(P().n):''}" placeholder="z.B. Ganzkörper Winter"></div>
